@@ -168,10 +168,10 @@ export function AnimeHoverPreview({ item, anchorRect, onClose, onKeepOpen }: Ani
               <img
                 src={tmdbLogo}
                 alt={item.title}
-                className="max-h-12 w-auto max-w-[70%] object-contain object-left drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]"
+                className="max-h-12 w-auto max-w-[70%] object-contain object-left"
               />
             ) : (
-              <span className="font-display font-black text-white text-[16px] leading-tight drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)] line-clamp-1">
+              <span className="font-display font-black text-white text-[16px] leading-tight line-clamp-1">
                 {item.title}
               </span>
             )}

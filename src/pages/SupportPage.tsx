@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { QRCodeSVG } from 'qrcode.react'
-import { ArrowUpRight, Bug, Check, Copy, Heart, Play, Server, Share2, ShieldCheck, Smartphone, Sparkles, Wallet, Wifi } from 'lucide-react'
+import { ArrowUpRight, Bug, Check, Copy, Heart, Play, Server, Share2, ShieldCheck, Smartphone, Sparkles, TriangleAlert, Wallet, Wifi } from 'lucide-react'
 import { openAd } from '../lib/ads'
 import { toast } from '../lib/toast'
 import { cn } from '../lib/utils'
@@ -88,14 +88,13 @@ export default function SupportPage() {
   return (
     <main className="relative mx-auto w-full max-w-6xl px-4 pb-28 pt-10 sm:px-6 lg:px-8 lg:pt-14">
       {/* Ambient decorative glow */}
-      <div className="pointer-events-none absolute -top-12 left-1/2 h-72 w-96 -translate-x-1/2 rounded-full bg-accent/15 blur-3xl" />
 
       {/* Hero Header */}
       <motion.header initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }} className="relative text-center">
         <motion.span
           animate={{ scale: [1, 1.15, 1, 1.15, 1] }}
           transition={{ duration: 1.8, repeat: Infinity, repeatDelay: 1.8 }}
-          className="inline-flex size-12 items-center justify-center rounded-2xl bg-accent/15 text-accent shadow-lg shadow-accent/20"
+          className="inline-flex size-12 items-center justify-center rounded-2xl bg-accent/15 text-accent"
         >
           <Heart className="size-6 fill-current" />
         </motion.span>
@@ -142,7 +141,7 @@ export default function SupportPage() {
                     className={cn(
                       'group relative flex flex-col items-center gap-2 rounded-2xl border p-3.5 text-center transition-all sm:flex-row sm:items-center sm:text-left',
                       isSelected
-                        ? 'border-accent bg-accent/10 shadow-md shadow-accent/10 ring-1 ring-accent/30'
+                        ? 'border-accent bg-accent/10 ring-1 ring-accent/30'
                         : 'border-border/60 bg-white/[0.02] hover:border-border hover:bg-white/[0.04]'
                     )}
                   >
@@ -207,7 +206,7 @@ export default function SupportPage() {
                           'inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition active:scale-95',
                           copied
                             ? 'bg-emerald-500 text-white'
-                            : 'bg-accent text-accent-fg hover:bg-accent/90 shadow-md shadow-accent/20'
+                            : 'bg-accent text-accent-fg hover:bg-accent/90'
                         )}
                       >
                         {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
@@ -216,7 +215,7 @@ export default function SupportPage() {
                     </div>
 
                     <p className="mt-2 text-[11px] text-amber-400/80">
-                      ⚠ Double-check the network before sending. Crypto transfers cannot be reversed.
+                      <TriangleAlert className="inline size-3.5 -translate-y-px" /> Double-check the network before sending. Crypto transfers cannot be reversed.
                     </p>
                   </div>
                 </motion.div>
@@ -277,7 +276,7 @@ export default function SupportPage() {
               icon={<Play className="size-4 fill-current" />}
               onClick={() => {
                 openAd()
-                toast('Thank you for supporting Zenkai ❤', 'success')
+                toast('Thank you for supporting Zenkai', 'success')
               }}
             >
               Watch a Short Ad

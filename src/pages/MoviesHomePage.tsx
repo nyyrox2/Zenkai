@@ -88,7 +88,7 @@ export default function MoviesHomePage() {
               </div>
               <Marquee duration={46}>
                 {MOVIE_GENRES.map((g) => (
-                  <Link key={g.id} to={`/movies/browse?type=movie&genre=${g.id}`} className="rounded-full border border-border bg-card/70 px-6 py-3 text-sm font-semibold transition hover:bg-foreground hover:text-background">
+                  <Link key={g.id} to={`/movies/browse?type=movie&genre=${g.id}`} className="rounded-full border border-border bg-card/70 px-5 py-2.5 text-sm font-semibold transition hover:bg-foreground hover:text-background">
                     {g.name}
                   </Link>
                 ))}

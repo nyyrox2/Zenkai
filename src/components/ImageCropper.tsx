@@ -315,7 +315,7 @@ export function ImageCropper({ src, kind, onApply, onClose }: { src: string; kin
               <button type="button" onClick={() => setFlipV((f) => !f)} aria-pressed={flipV} className={cn(iconBtn, flipV && 'border-accent bg-accent/15 text-accent')} aria-label="Flip vertically" title="Flip vertically">
                 <FlipVertical2 className="size-4" />
               </button>
-              <button type="button" onClick={reset} className="ml-auto inline-flex h-10 items-center gap-1.5 rounded-full border border-border px-4 text-sm font-semibold text-muted transition hover:text-foreground active:scale-95">
+              <button type="button" onClick={reset} className="ml-auto inline-flex h-10 items-center gap-1.5 rounded-full border border-border px-3.5 text-sm font-semibold text-muted transition hover:text-foreground active:scale-95">
                 <Undo2 className="size-4" /> Reset
               </button>
             </div>
@@ -330,7 +330,7 @@ export function ImageCropper({ src, kind, onApply, onClose }: { src: string; kin
           </div>
         )}
         <div className="mt-4 flex items-center justify-end gap-2">
-          <button type="button" onClick={onClose} className="h-11 rounded-full border border-border px-5 text-sm font-semibold transition hover:bg-card-2 active:scale-95">
+          <button type="button" onClick={onClose} className="h-11 rounded-full border border-border px-4 text-sm font-semibold transition hover:bg-card-2 active:scale-95">
             Cancel
           </button>
           <button type="button" onClick={busy || !img ? undefined : apply} disabled={busy || !img} className="inline-flex h-11 items-center gap-2 rounded-full bg-foreground px-6 text-sm font-bold text-background transition hover:opacity-90 active:scale-95 disabled:opacity-60">

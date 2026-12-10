@@ -304,7 +304,7 @@ function Illustration({ src }: { src: string }) {
   const url = attempt === 1 ? proxiedNovelImage(src) : attempt >= 2 ? `${src}${src.includes('?') ? '&' : '?'}r=${attempt}` : src
   if (attempt >= 3)
     return (
-      <button type="button" onClick={() => setAttempt(0)} className="mx-auto my-[1.4em] flex items-center gap-2 rounded-full border border-current/25 px-4 py-2 text-xs font-semibold opacity-80 active:scale-95">
+      <button type="button" onClick={() => setAttempt(0)} className="mx-auto my-[1.4em] flex items-center gap-2 rounded-full border border-current/25 px-3.5 py-1.5 text-xs font-semibold opacity-80 active:scale-95">
         <RefreshCw className="size-3.5" /> Illustration didn&rsquo;t load. Tap to retry
       </button>
     )

@@ -23,7 +23,7 @@ function Card({ icon, title, tone = 'accent', children }: { icon: ReactNode; tit
           transition={{ duration: 12, ease: 'linear', repeat: Infinity }}
           className={cn('absolute -inset-2 rounded-full border-2 border-dashed', tone === 'danger' ? 'border-red-500/40' : 'border-accent/40')}
         />
-        <span className={cn('grid size-full place-items-center rounded-full shadow-lg', tone === 'danger' ? 'bg-red-500/15 text-red-500' : 'bg-accent text-accent-fg shadow-[0_0_32px_var(--glow)]')}>
+        <span className={cn('grid size-full place-items-center rounded-full shadow-lg', tone === 'danger' ? 'bg-red-500/15 text-red-500' : 'bg-accent text-accent-fg')}>
           {icon}
         </span>
       </div>

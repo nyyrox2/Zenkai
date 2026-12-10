@@ -17,7 +17,7 @@ export function Meteors({ number = 18, className }: { number?: number; className
       {rows.map((m, i) => (
         <span
           key={i}
-          className={cn('animate-meteor absolute -top-2 size-0.5 rotate-[215deg] rounded-full bg-foreground/60 shadow-[0_0_0_1px_rgba(128,128,128,0.08)]', className)}
+          className={cn('animate-meteor absolute -top-2 size-0.5 rotate-[215deg] rounded-full bg-foreground/60', className)}
           style={{ left: `${m.left}%`, animationDelay: `${m.delay}s`, ['--dur' as string]: `${m.dur}s` }}
         >
           <span className="absolute top-1/2 -z-10 h-px w-[60px] -translate-y-1/2 bg-gradient-to-r from-foreground/60 to-transparent" />

@@ -322,7 +322,7 @@ export default function DetailsPage() {
               {/* scores + quick facts, one line */}
               <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-bold">
                 {a.averageScore != null && <span className="inline-flex items-center gap-1"><Star className="size-4 fill-current text-amber-400" />{a.averageScore}% <span className="font-semibold text-muted">AniList</span></span>}
-                {tmdb?.rating ? <span className="inline-flex items-center gap-1"><Star className="size-4 fill-current text-sky-400" />{tmdb.rating.toFixed(1)} <span className="font-semibold text-muted">TMDB</span></span> : null}
+                {tmdb?.rating ? <span className="inline-flex items-center gap-1"><Star className="size-4 fill-current text-accent" />{tmdb.rating.toFixed(1)} <span className="font-semibold text-muted">TMDB</span></span> : null}
                 {a.episodes ? <span className="text-muted">{a.episodes} eps</span> : counts.available ? <span className="text-muted">{counts.available} eps aired</span> : null}
                 {a.duration ? <span className="text-muted">{a.duration} min</span> : null}
                 {studios[0] && <span className="text-muted">{studios[0]}</span>}

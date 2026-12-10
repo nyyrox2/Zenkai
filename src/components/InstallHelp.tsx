@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { CircleHelp } from 'lucide-react'
+import { ArrowRight, CircleHelp } from 'lucide-react'
 import { HELPER_APK_DOWNLOAD_URL, launchHelperApp } from '../lib/helperClient'
 
 const STEPS = [
@@ -16,7 +16,7 @@ export function InstallHelp() {
   const [open, setOpen] = useState(false)
   return (
     <span className="relative">
-      <button type="button" onClick={() => setOpen((v) => !v)} aria-label="How to connect Helper APK or extension" aria-expanded={open} className="grid size-7 place-items-center rounded-full border border-white/10 bg-white/[0.03] text-white/60 transition hover:text-white active:scale-90">
+      <button type="button" onClick={() => setOpen((v) => !v)} aria-label="How to connect Helper APK or extension" aria-expanded={open} className="grid size-7 place-items-center rounded-full border border-white/10  text-white/60 transition hover:text-white active:scale-90">
         <CircleHelp className="size-3.5" />
       </button>
       <AnimatePresence>
@@ -33,9 +33,9 @@ export function InstallHelp() {
                 ))}
               </ol>
               <div className="mt-3 flex flex-wrap items-center gap-3">
-                <a href={HELPER_APK_DOWNLOAD_URL} download="ZenkaiHelper.apk" className="text-xs font-bold text-accent">Download Helper APK →</a>
+                <a href={HELPER_APK_DOWNLOAD_URL} download="ZenkaiHelper.apk" className="text-xs font-bold text-accent">Download Helper APK <ArrowRight className="inline size-3" /></a>
                 <button type="button" onClick={() => launchHelperApp()} className="text-xs font-semibold text-foreground/85 underline hover:text-foreground">Launch Helper</button>
-                <Link to="/extension" className="text-xs font-semibold text-muted hover:text-foreground">Setup page →</Link>
+                <Link to="/extension" className="text-xs font-semibold text-muted hover:text-foreground">Setup page <ArrowRight className="inline size-3" /></Link>
               </div>
             </motion.div>
           </>

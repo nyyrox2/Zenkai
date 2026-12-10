@@ -132,7 +132,7 @@ function CopyLink({ className }: { className?: string }) {
     }
   }
   return (
-    <button type="button" onClick={copy} className={cn('inline-flex h-14 items-center gap-2 rounded-full border border-border bg-card/60 px-6 text-[15px] font-semibold backdrop-blur transition hover:bg-foreground hover:text-background active:scale-95', className)}>
+    <button type="button" onClick={copy} className={cn('inline-flex h-14 items-center gap-2 rounded-full border border-border  px-5 text-[15px] font-semibold backdrop-blur transition hover:bg-foreground hover:text-background active:scale-95', className)}>
       {done ? <Check className="size-5" /> : <Copy className="size-5" />}
       {done ? 'Link copied' : 'Send to my phone'}
     </button>

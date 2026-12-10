@@ -1,18 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react'
 import { Link } from 'react-router-dom'
-import {
-  ArrowLeft,
-  Flame,
-  ChevronsUp,
-  Trophy,
-  Shield,
-  Palette,
-  Check,
-  Clock,
-  Lock,
-  Search,
-  X,
-} from 'lucide-react'
+import { ArrowLeft, Check, ChevronsUp, Clock, Flame, Lock, Palette, Search, Shield, Trophy, X } from 'lucide-react'
 import {
   ascensionCell,
   getAscensionState,
@@ -475,7 +463,7 @@ export const AscensionPage: React.FC = () => {
                           type="button"
                           disabled={claimLoading === q.id}
                           onClick={() => handleClaim(q.id)}
-                          className="inline-flex h-9 items-center gap-1.5 rounded-full bg-accent px-4 text-xs font-bold text-accent-fg shadow-md shadow-accent/25 transition hover:brightness-110 active:scale-95 disabled:opacity-50"
+                          className="inline-flex h-9 items-center gap-1.5 rounded-full bg-accent px-4 text-xs font-bold text-accent-fg transition hover:brightness-110 active:scale-95 disabled:opacity-50"
                         >
                           <Check className="size-3.5 stroke-[3]" />
                           <span>{claimLoading === q.id ? 'Claiming…' : `Claim +${q.xpReward} XP`}</span>
@@ -547,7 +535,7 @@ export const AscensionPage: React.FC = () => {
                           type="button"
                           disabled={claimLoading === q.id}
                           onClick={() => handleClaim(q.id)}
-                          className="inline-flex h-9 items-center gap-1.5 rounded-full bg-accent px-4 text-xs font-bold text-accent-fg shadow-md shadow-accent/25 transition hover:brightness-110 active:scale-95 disabled:opacity-50"
+                          className="inline-flex h-9 items-center gap-1.5 rounded-full bg-accent px-4 text-xs font-bold text-accent-fg transition hover:brightness-110 active:scale-95 disabled:opacity-50"
                         >
                           <Check className="size-3.5 stroke-[3]" />
                           <span>{claimLoading === q.id ? 'Claiming…' : `Claim +${q.xpReward} XP`}</span>
@@ -608,9 +596,9 @@ export const AscensionPage: React.FC = () => {
                     <p className="text-xs text-muted mt-0.5 leading-relaxed">{ach.description}</p>
                     <div className="mt-2 text-[10px] font-mono">
                       {isUnlocked ? (
-                        <span className="text-emerald-500 font-bold">✓ Unlocked</span>
+                        <span className="text-emerald-500 font-bold"><Check className="inline size-3.5" /> Unlocked</span>
                       ) : (
-                        <span className="text-muted">🔒 Locked</span>
+                        <span className="text-muted"><Lock className="inline size-3 -translate-y-px" /> Locked</span>
                       )}
                     </div>
                   </div>
@@ -669,7 +657,7 @@ export const AscensionPage: React.FC = () => {
                       key={col.id}
                       onClick={() => {
                         if (!unlocked) {
-                          toast(`🔒 Requires Hunter Level ${col.minLevel}!`, 'error')
+                          toast(`Requires Hunter Level ${col.minLevel}!`, 'error')
                           return
                         }
                         const val = col.id === 'default' ? null : col.id
@@ -710,7 +698,7 @@ export const AscensionPage: React.FC = () => {
                         {isEquipped ? (
                           <span className="text-accent font-bold text-[10px]">Active</span>
                         ) : !unlocked ? (
-                          <span className="text-amber-500 text-[10px]">🔒 Lv {col.minLevel}</span>
+                          <span className="text-amber-500 text-[10px]"><Lock className="inline size-3 -translate-y-px" /> Lv {col.minLevel}</span>
                         ) : (
                           <span className="text-muted text-[10px]">Pick</span>
                         )}
@@ -744,7 +732,7 @@ export const AscensionPage: React.FC = () => {
                       key={f.id}
                       onClick={() => {
                         if (!unlocked) {
-                          toast(`🔒 Requires Hunter Level ${f.minLevel}!`, 'error')
+                          toast(`Requires Hunter Level ${f.minLevel}!`, 'error')
                           return
                         }
                         equipCosmetic('font', isEquipped ? 'default' : f.id)
@@ -818,7 +806,7 @@ export const AscensionPage: React.FC = () => {
                       key={eff.id}
                       onClick={() => {
                         if (!unlocked) {
-                          toast(`🔒 Requires Hunter Level ${eff.minLevel}!`, 'error')
+                          toast(`Requires Hunter Level ${eff.minLevel}!`, 'error')
                           return
                         }
                         equipCosmetic('effect', isEquipped ? 'none' : eff.id)
@@ -868,7 +856,7 @@ export const AscensionPage: React.FC = () => {
                       <div className="mt-3 pt-2 border-t border-border/50 flex items-center justify-between text-xs font-mono">
                         <span className="text-[10px] text-muted">Surface Shader</span>
                         <span className={cn('font-bold', isEquipped ? 'text-accent' : unlocked ? 'text-accent' : 'text-amber-500')}>
-                          {isEquipped ? '✓ EQUIPPED' : unlocked ? 'EQUIP' : `🔒 Lv ${eff.minLevel}`}
+                          {isEquipped ? <><Check className="inline size-3.5" /> EQUIPPED</> : unlocked ? 'EQUIP' : <><Lock className="inline size-3 -translate-y-px" /> Lv {eff.minLevel}</>}
                         </span>
                       </div>
                     </div>
@@ -996,7 +984,7 @@ export const AscensionPage: React.FC = () => {
                       title={unlocked ? f.name : `${f.name} (Requires Level ${reqLvl})`}
                       onClick={() => {
                         if (!unlocked) {
-                          toast(`🔒 Requires Hunter Level ${reqLvl}!`, 'error')
+                          toast(`Requires Hunter Level ${reqLvl}!`, 'error')
                           return
                         }
                         saveProfile({ frame: f.id })
@@ -1005,7 +993,7 @@ export const AscensionPage: React.FC = () => {
                       }}
                       className={cn(
                         'group relative aspect-square w-full overflow-hidden rounded-2xl border bg-card-2/60 transition-all duration-200 hover:scale-[1.03] active:scale-95',
-                        on ? 'border-accent ring-2 ring-accent shadow-md shadow-accent/20' : 'border-border/80 hover:border-accent/60',
+                        on ? 'border-accent ring-2 ring-accent' : 'border-border/80 hover:border-accent/60',
                         !unlocked && 'opacity-60 cursor-not-allowed'
                       )}
                     >
@@ -1075,7 +1063,7 @@ export const AscensionPage: React.FC = () => {
                       key={t.title}
                       onClick={() => {
                         if (!unlocked) {
-                          toast(`🔒 Requires Hunter Level ${t.minLevel}!`, 'error')
+                          toast(`Requires Hunter Level ${t.minLevel}!`, 'error')
                           return
                         }
                         equipCosmetic('title', t.title)

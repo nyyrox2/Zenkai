@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ExternalLink, Maximize2, X } from 'lucide-react'
+import { EMO } from '../lib/emojis'
 
 export type Media = { t: 'media'; kind: 'img' | 'video'; url: string; alt: string }
 export type Seg = { t: 'text'; v: string } | Media | { t: 'link'; url: string }
@@ -41,7 +42,7 @@ export function parseContent(text: string): Seg[] {
 export function previewOf(text: string): string {
   const segs = parseContent(text)
   const words = segs.map((s) => (s.t === 'text' ? s.v : s.t === 'link' ? 'link' : s.kind === 'video' ? '🎬 Video' : /\.gif|giphy|tenor/i.test(s.url) ? 'GIF' : '📷 Photo')).join(' ')
-  return words.replace(/\|\|/g, '').replace(/\s+/g, ' ').trim().slice(0, 120)
+  return words.replace(EMO, '[emoji]').replace(/\|\|/g, '').replace(/\s+/g, ' ').trim().slice(0, 120)
 }
 
 function Lightbox({ m, onClose }: { m: Media; onClose: () => void }) {

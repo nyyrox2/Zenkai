@@ -46,7 +46,7 @@ export default function MovieDetailsPage() {
     <main className="pb-28 md:pb-20">
       {/* Backdrop */}
       <section className="relative isolate overflow-hidden bg-black text-white">
-        <button type="button" onClick={back} className="absolute left-4 top-6 z-10 inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/40 px-4 py-2 text-sm font-medium backdrop-blur transition hover:bg-black/60 active:scale-95 sm:left-6">
+        <button type="button" onClick={back} className="absolute left-4 top-6 z-10 inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/40 px-3.5 py-1.5 text-sm font-medium backdrop-blur transition hover:bg-black/60 active:scale-95 sm:left-6">
           <ArrowLeft className="size-4" /> Back
         </button>
         {m?.backdrop ? <img src={img(m.backdrop, 'w1280') ?? ''} alt="" fetchPriority="high" className="animate-kenburns absolute inset-0 -z-20 h-full w-full object-cover object-[center_20%] grayscale-[0.3]" /> : <div className="skeleton absolute inset-0 -z-20" />}
@@ -72,7 +72,7 @@ export default function MovieDetailsPage() {
                   {type === 'tv' ? 'Series' : 'Film'}
                 </p>
                 {m.logo ? (
-                  <img src={img(m.logo, 'w500') ?? ''} alt={m.title} className="mx-auto max-h-28 w-auto max-w-[80%] object-contain drop-shadow-[0_6px_28px_rgba(0,0,0,0.7)] md:mx-0 md:max-h-36 md:object-left" />
+                  <img src={img(m.logo, 'w500') ?? ''} alt={m.title} className="mx-auto max-h-28 w-auto max-w-[80%] object-contain md:mx-0 md:max-h-36 md:object-left" />
                 ) : (
                   <BlurText text={m.title} className="font-display text-4xl font-black leading-[1.02] tracking-tight drop-shadow-lg [text-wrap:balance]" />
                 )}
@@ -95,7 +95,7 @@ export default function MovieDetailsPage() {
                 </div>
                 <div className="mt-4 flex flex-wrap justify-center gap-2 md:justify-start">
                   {m.genres.map((g) => (
-                    <Link key={g.id} to={`/movies/browse?type=${type}&genre=${g.id}`} className="rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-medium backdrop-blur transition hover:bg-white/25">
+                    <Link key={g.id} to={`/movies/browse?type=${type}&genre=${g.id}`} className="rounded-full border border-white/25  px-3 py-1 text-xs font-medium backdrop-blur transition hover:bg-white/25">
                       {g.name}
                     </Link>
                   ))}
@@ -108,11 +108,11 @@ export default function MovieDetailsPage() {
                     </ShimmerButton>
                   </Magnet>
                   {m.trailer && (
-                    <button type="button" onClick={() => setTrailer(true)} className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-6 py-3 text-sm font-semibold backdrop-blur transition hover:bg-white/20 active:scale-95">
+                    <button type="button" onClick={() => setTrailer(true)} className="inline-flex items-center gap-2 rounded-full border border-white/30  px-5 py-2.5 text-sm font-semibold backdrop-blur transition hover:bg-white/20 active:scale-95">
                       <Clapperboard className="size-4" /> Trailer
                     </button>
                   )}
-                  <button type="button" onClick={() => shareMedia({ url: movieShareUrl(type, id, m.title), title: m.title, image: img(m.backdrop ?? m.poster, 'w1280'), poster: img(m.poster, 'w500'), label: 'Watch free on Zenkai', subtitle: [type === 'tv' ? 'TV Series' : 'Movie', m.year].filter(Boolean).join(' · ') })} className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-6 py-3 text-sm font-semibold backdrop-blur transition hover:bg-white/20 active:scale-95">
+                  <button type="button" onClick={() => shareMedia({ url: movieShareUrl(type, id, m.title), title: m.title, image: img(m.backdrop ?? m.poster, 'w1280'), poster: img(m.poster, 'w500'), label: 'Watch free on Zenkai', subtitle: [type === 'tv' ? 'TV Series' : 'Movie', m.year].filter(Boolean).join(' · ') })} className="inline-flex items-center gap-2 rounded-full border border-white/30  px-5 py-2.5 text-sm font-semibold backdrop-blur transition hover:bg-white/20 active:scale-95">
                     <Share2 className="size-4" /> Share
                   </button>
                 </div>

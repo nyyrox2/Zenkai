@@ -23,13 +23,13 @@ export const CompactXPBar: React.FC<CompactXPBarProps> = ({
 
   const content = (
     <div
-      className={`group relative flex flex-col gap-1.5 p-2 rounded-xl border border-white/10 bg-black/40 backdrop-blur-md transition-all hover:border-cyan-500/40 hover:bg-black/60 ${className}`}
+      className={`group relative flex flex-col gap-1.5 p-2 rounded-xl border border-white/10 bg-black/40 backdrop-blur-md transition-all hover:border-accent/40 hover:bg-black/60 ${className}`}
     >
       <div className="flex items-center justify-between text-xs font-mono">
         <div className="flex items-center gap-2">
           <HunterRankBadge levelOrTier={level} size="xs" showIcon={false} />
           <span className="font-bold text-white tracking-wide">
-            LVL <span className="text-cyan-400 font-extrabold">{level}</span>
+            LVL <span className="text-accent font-extrabold">{level}</span>
           </span>
         </div>
         {!compact && (
@@ -38,7 +38,7 @@ export const CompactXPBar: React.FC<CompactXPBarProps> = ({
             {progress.neededForNextLevel.toLocaleString()} XP
           </span>
         )}
-        <span className="text-[11px] font-bold text-cyan-400">{progress.percent}%</span>
+        <span className="text-[11px] font-bold text-accent">{progress.percent}%</span>
       </div>
 
       {/* Progress Bar Track */}

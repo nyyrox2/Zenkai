@@ -6,6 +6,7 @@ import { useBackToDetails } from '../lib/backToDetails'
 import { ChevronLeft, ChevronRight, Loader2, Lock, MessageSquare, TriangleAlert, Download, Users, Zap } from 'lucide-react'
 import { ErrorState } from '../components/ErrorState'
 import { ServerPopup } from '../components/ServerPopup'
+import { SupportCard } from '../components/SupportAds'
 import { EpisodeList } from '../components/EpisodeList'
 import { InstallHelp } from '../components/InstallHelp'
 import { Skeleton } from '../components/Skeleton'
@@ -35,7 +36,7 @@ import { useMovieParty } from '../hooks/useMovieParty'
 import { useMovieSkipTimes } from '../hooks/useMovieSkipTimes'
 import { downloadMedia } from '../lib/download'
 
-const pill = 'rounded-full border px-4 py-2 text-sm font-semibold transition active:scale-95'
+const pill = 'rounded-full border px-3.5 py-1.5 text-sm font-semibold transition active:scale-95'
 const PREF = 'zk:movie-server:v1'
 const DUB = 'moviebox::'
 const readPref = () => {
@@ -74,7 +75,8 @@ export default function MovieWatchPage() {
     return () => window.clearTimeout(t)
   }, [awardWatch, type])
 
-  const list = providers.data ?? []
+  // embeds only: direct streams are served by the Zenkai / Helper APK
+  const list = (providers.data ?? []).filter((p) => !p.tags?.includes('Direct'))
   const providerId = list.find((p) => p.id === params.get('p'))?.id ?? list.find((p) => p.id === readPref())?.id ?? list[0]?.id
   const provider = list.find((p) => p.id === providerId)
   const isMovieBoxVariant = providerId === 'moviebox' || providerId === 'moviebox-regional'
@@ -319,13 +321,8 @@ export default function MovieWatchPage() {
       ? dubs.map((d) => ({ id: DUB + d.id, name: `${p.label} · ${d.label}`, label: '', note: '', tags: [] as string[] }))
       : [{ id: p.id, name: p.label, label: '', note: '', tags: [] as string[] }]
   const serverValue = isMovieBoxVariant && dubs.length > 1 && curDub ? DUB + curDub : providerId ?? ''
-  const direct = list.filter((p) => p.tags.includes('Direct'))
-  const groups = [
-    { label: 'Direct HLS Player (Native)', items: list.filter((p) => p.tags.includes('Direct')) },
-    { label: 'Regional Servers', items: list.filter((p) => !p.tags.includes('Direct') && p.tags.includes('Regional')) },
-    { label: 'Multi audio & 4K', items: list.filter((p) => !p.tags.includes('Direct') && !p.tags.includes('Regional') && p.tags.includes('Multi audio')) },
-    { label: 'Embeds', items: list.filter((p) => !p.tags.includes('Direct') && !p.tags.includes('Regional') && !p.tags.includes('Multi audio')) },
-  ].filter((g) => g.items.length > 0)
+  const group = (p: (typeof list)[number]) => (p.tags.includes('Regional') ? 'Regional' : p.tags.includes('Multi audio') ? 'Multi audio & 4K' : 'Embed')
+  const serverOpts = list.map((p) => ({ id: p.id, name: p.label, label: group(p), tags: [] as string[] }))
   const hrefFor = (n: number) => {
     const q = new URLSearchParams(params)
     q.set('s', String(season))
@@ -397,7 +394,7 @@ export default function MovieWatchPage() {
                   Retry
                 </button>
               )}
-              <button onClick={() => launchHelperApp()} className="rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-semibold text-white active:scale-95">
+              <button onClick={() => launchHelperApp()} className="rounded-full border border-white/20  px-3.5 py-1.5 text-xs font-semibold text-white active:scale-95">
                 Launch Helper APK
               </button>
             </div>
@@ -493,7 +490,7 @@ export default function MovieWatchPage() {
               return (
                 <div role="alert" className="absolute inset-0 grid place-items-center bg-black p-6 text-center text-white">
                   <div className="flex max-w-md flex-col items-center gap-3">
-                    <TriangleAlert className="size-7 text-amber-400" />
+                    <TriangleAlert className="size-7 text-accent" />
                     <p className="text-sm text-white/80">{cleanMsg}</p>
                     <div className="flex flex-wrap items-center justify-center gap-2">
                       {needsHelper && (
@@ -501,7 +498,7 @@ export default function MovieWatchPage() {
                           <a
                             href={HELPER_APK_DOWNLOAD_URL}
                             download="ZenkaiHelper.apk"
-                            className="inline-flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-xs font-bold text-accent-fg shadow-md shadow-accent/20 transition active:scale-95"
+                            className="inline-flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-xs font-bold text-accent-fg transition active:scale-95"
                           >
                             <Download className="size-3.5" /> Download Helper APK
                           </a>
@@ -609,43 +606,43 @@ export default function MovieWatchPage() {
           {companion.apkConnected ? (
             <Link
               to="/extension"
-              className="group inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300 backdrop-blur-sm transition-all hover:border-emerald-500/40 hover:bg-emerald-500/15 hover:text-white"
+              className="group inline-flex items-center gap-2 rounded-full border border-border px-3 py-1 text-xs font-medium text-foreground/80 transition-colors hover:text-foreground"
               title={`Zenkai Helper APK v${companion.apkVersion || '1.0.0'} running at ${companion.helperUrl}`}
             >
-              <span className="size-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.6)]" />
+              <span className="size-1.5 rounded-full bg-accent" />
               <span>Helper APK Active</span>
               {companion.apkVersion && (
-                <span className="text-[10px] text-emerald-200/60 font-mono">v{companion.apkVersion}</span>
+                <span className="text-[10px] text-muted font-mono">v{companion.apkVersion}</span>
               )}
             </Link>
           ) : companion.installed ? (
             companion.isOutdated ? (
               <Link
                 to="/extension"
-                className="group inline-flex items-center gap-2 rounded-full border border-amber-500/25 bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-300 backdrop-blur-sm transition-all hover:border-amber-500/40 hover:bg-amber-500/15 hover:text-amber-200"
+                className="group inline-flex items-center gap-2 rounded-full border border-accent/40 px-3 py-1 text-xs font-medium text-accent transition-colors hover:text-foreground"
                 title={`Your extension is v${companion.version || '1.0.0'}. Click to update to v${LATEST_EXTENSION_VERSION}.`}
               >
-                <span className="size-1.5 rounded-full bg-amber-400 animate-pulse" />
+                <span className="size-1.5 rounded-full bg-accent animate-pulse" />
                 <span>Update Extension</span>
-                <span className="rounded bg-amber-500/20 px-1 py-0.5 text-[10px] font-mono text-amber-200">v{LATEST_EXTENSION_VERSION}</span>
+                <span className="rounded bg-amber-500/20 px-1 py-0.5 text-[10px] font-mono text-accent">v{LATEST_EXTENSION_VERSION}</span>
               </Link>
             ) : (
               <Link
                 to="/extension"
-                className="group inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1 text-xs font-medium text-white/70 backdrop-blur-sm transition-all hover:border-white/20 hover:bg-white/[0.06] hover:text-white"
+                className="group inline-flex items-center gap-2 rounded-full border border-border px-3 py-1 text-xs font-medium text-foreground/70 transition-colors hover:text-foreground"
                 title={`Zenkai Extension v${companion.version || LATEST_EXTENSION_VERSION} active.`}
               >
-                <span className="size-1.5 rounded-full bg-emerald-400/90 shadow-[0_0_8px_rgba(52,211,153,0.5)]" />
+                <span className="size-1.5 rounded-full bg-accent" />
                 <span>Extension Active</span>
                 {companion.version && (
-                  <span className="text-[10px] text-white/35 font-mono">v{companion.version}</span>
+                  <span className="font-mono text-[10px] text-muted">v{companion.version}</span>
                 )}
               </Link>
             )
           ) : (
             <Link
               to="/extension"
-              className="group inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 text-xs font-medium text-white/60 backdrop-blur-sm transition-all hover:border-white/20 hover:bg-white/[0.06] hover:text-white"
+              className="group inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1 text-xs font-medium text-foreground/70 transition-colors hover:text-foreground"
             >
               <Zap className="size-3 text-white/40 transition-colors group-hover:text-white" />
               <span>Get Helper APK</span>
@@ -678,31 +675,10 @@ export default function MovieWatchPage() {
         <p className="mt-3 px-3 text-xs text-muted sm:px-6 lg:px-0">Playback sync works on Zenkai player servers. Embed servers can&rsquo;t be synced, chat and reactions still work.</p>
       )}
 
-      {/* Direct server */}
-      <section className="mt-5 flex flex-wrap items-center gap-3 px-3 sm:px-6 lg:px-0" aria-label="Source">
-        {providers.loading ? (
-          <Skeleton className="h-11 w-48 rounded-2xl" />
-        ) : (
-          direct.length > 0 && (
-            <ServerPopup
-              servers={direct.flatMap(expand)}
-              value={serverValue}
-              onPick={pickAny}
-            />
-          )
-        )}
-        {isMovieBox && (activeDownloadUrl || activeRawUrl) && (
-          <button
-            type="button"
-            onClick={handleTriggerDownload}
-            className="ml-auto inline-flex items-center gap-2 rounded-full border border-border px-4 py-2.5 text-sm font-semibold transition hover:bg-foreground/[0.06] active:scale-95"
-          >
-            <Download className="size-4 text-accent" />
-            Download
-            {activeStream && <span className="text-xs text-muted">{activeStream.quality}{activeStream.sizeLabel ? ` · ${activeStream.sizeLabel}` : ''}</span>}
-          </button>
-        )}
+      <section className="mt-4 px-3 sm:px-6 lg:px-0" aria-label="Servers">
+        {providers.loading ? <Skeleton className="h-11 w-48 rounded-2xl" /> : serverOpts.length > 0 && <ServerPopup servers={serverOpts} value={providerId ?? ''} onPick={pick} />}
       </section>
+      <SupportCard className="mx-3 mt-5 sm:mx-6 lg:mx-0" />
 
       {/* Audio Channels / Dub switcher */}
       {(playerAudio.tracks.length > 0 || (isMovieBoxVariant && dubs.length > 0)) && (
@@ -719,8 +695,8 @@ export default function MovieWatchPage() {
                   className={cn(
                     pill,
                     playerAudio.active === t.i
-                      ? 'border-transparent bg-accent text-accent-fg shadow-md shadow-accent/25'
-                      : 'border-border bg-card hover:bg-card-2 text-xs'
+                      ? 'border-transparent bg-accent text-accent-fg'
+                      : 'border-border text-xs hover:text-accent'
                   )}
                 >
                   {t.label}
@@ -736,8 +712,8 @@ export default function MovieWatchPage() {
                     className={cn(
                       pill,
                       isSelected
-                        ? 'border-transparent bg-accent text-accent-fg shadow-md shadow-accent/25'
-                        : 'border-border bg-card hover:bg-card-2 text-xs'
+                        ? 'border-transparent bg-accent text-accent-fg'
+                        : 'border-border text-xs hover:text-accent'
                     )}
                   >
                     {d.label}
@@ -746,29 +722,6 @@ export default function MovieWatchPage() {
               })}
         </div>
       )}
-
-      <div className="mt-5 px-3 sm:px-6 lg:px-0">
-      </div>
-
-      {/* Multi audio + embeds */}
-      <div className="mt-5 space-y-4 px-3 sm:px-6 lg:px-0">
-        {groups.map((g) => (
-          <div key={g.label}>
-            <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-muted">{g.label}</p>
-            <div className="flex flex-wrap gap-2">
-              {g.items.map((p) => (
-                <button
-                  key={p.id}
-                  onClick={() => pick(p.id)}
-                  className={cn(pill, p.id === providerId ? 'border-transparent bg-accent text-accent-fg shadow-lg shadow-accent/30' : 'border-border bg-card hover:bg-card-2')}
-                >
-                  {p.label}
-                </button>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
 
       {/* Episodes */}
       {type === 'tv' && (

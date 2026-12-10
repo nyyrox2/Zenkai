@@ -190,7 +190,7 @@ export function VoiceCallOverlay({
               <button
                 type="button"
                 onClick={handleAccept}
-                className="flex size-16 sm:size-18 items-center justify-center rounded-full bg-[#e8294c] hover:bg-[#ff2d55] text-white shadow-xl shadow-rose-950/60 transition hover:scale-105 active:scale-95 animate-pulse"
+                className="flex size-16 sm:size-18 items-center justify-center rounded-full bg-[#e8294c] hover:bg-[#ff2d55] text-white shadow-xl transition hover:scale-105 active:scale-95 animate-pulse"
                 title="Accept Call"
                 aria-label="Accept Call"
               >
@@ -304,7 +304,7 @@ export function VoiceCallOverlay({
                   onEndCall()
                 }}
                 title="End Call"
-                className="grid size-8 place-items-center rounded-xl bg-[#e8294c] hover:bg-[#ff2d55] text-white shadow-md shadow-rose-950/50 transition active:scale-90"
+                className="grid size-8 place-items-center rounded-xl bg-[#e8294c] hover:bg-[#ff2d55] text-white shadow-md transition active:scale-90"
               >
                 <PhoneOff className="size-3.5" />
               </button>

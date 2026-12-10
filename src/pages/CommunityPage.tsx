@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as RKeyboardEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, LayoutGroup, MotionConfig, motion } from 'framer-motion'
-import { ArrowDown, Clapperboard, Crown, EyeOff, Flame, Heart, Loader2, MessageSquare, MoreHorizontal, Pencil, Play, Reply, Search, Send, Shuffle, Sparkles, Trophy, Tv, Users, X } from 'lucide-react'
+import { ArrowDown, BadgeCheck, Bug, Clapperboard, Crown, EyeOff, Flame, Heart, Lightbulb, Loader2, MessageSquare, MoreHorizontal, Pencil, Play, Reply, Search, Send, Smile, Shuffle, Sparkles, Trophy, Tv, Users, X } from 'lucide-react'
 import { DiscordIcon, GithubIcon, TelegramIcon } from '../components/BrandIcons'
 import { DISCORD_URL, REPO_URL, TELEGRAM_URL } from '../lib/app'
 import { useAniList } from '../lib/anilist'
@@ -16,6 +16,10 @@ import { awardMessageXp } from '../lib/ascension/ascensionStore'
 import { Leaderboard } from '../components/Leaderboard'
 import { createCommunityPost, deleteCommunityPost, getCommunityPosts, getCommunityReactions, likeCommunityPost, supabase, toggleCommunityReaction, updateCommunityPost, type CommunityPost, type ReactionMap } from '../lib/supabase'
 import { MediaBlock, parseContent, previewOf } from '../components/ChatMedia'
+import { ChatInput, type ChatInputHandle } from '../components/ChatInput'
+import { EmojiImg } from '../components/EmojiImg'
+import { EmojiPicker } from '../components/EmojiPicker'
+import { EMO } from '../lib/emojis'
 import { Emoji, MsgMenu, REACTIONS, holdProps } from '../components/ChatMenu'
 import { TextEffectRenderer } from '../components/ascension/TextEffectRenderer'
 import { ascensionCell, getAscensionState } from '../lib/ascension/ascensionStore'
@@ -54,6 +58,22 @@ const CHANNELS = [
     desc: 'Lore, predictions, spoilers',
     tint: '#a1a1aa',
     starters: ['My wildest prediction is…', 'Is the villain actually right?', 'A detail everyone missed:', 'How do you think it ends?'],
+  },
+  {
+    id: 'Suggestions',
+    label: 'suggestions',
+    icon: Lightbulb,
+    desc: 'Ideas, servers, features',
+    tint: '#a1a1aa',
+    starters: ['Feature request:', 'Please add this server:', 'Something that would make Zenkai better:', 'Extension or server request:'],
+  },
+  {
+    id: 'Bugs',
+    label: 'bugs',
+    icon: Bug,
+    desc: 'Something broken? Tell us',
+    tint: '#a1a1aa',
+    starters: ['Bug: what happened, on which page?', 'Video won’t play on:', 'Device and browser:', 'Steps to reproduce:'],
   },
 ] as const
 
@@ -142,9 +162,9 @@ function splitAuthor(raw: string): { name: string; handle?: string } {
   return { name: raw }
 }
 
-type ChatProfile = { name: string; handle?: string; avatar: string | null; frame: string | null; effect: string; font: string; color: string | null; level: number }
+type ChatProfile = { name: string; handle?: string; avatar: string | null; frame: string | null; effect: string; font: string; color: string | null; level: number; verified: boolean }
 
-const PROFILE_COLS = 'id, username, display_name, avatar_url, frame, equipped_frame, name_color, equipped_text_effect, level'
+const PROFILE_COLS = 'id, username, display_name, avatar_url, frame, equipped_frame, name_color, equipped_text_effect, level, is_verified'
 let fontColumn = true
 
 async function fetchChatProfiles(ids: string[]): Promise<Record<string, ChatProfile>> {
@@ -167,6 +187,7 @@ async function fetchChatProfiles(ids: string[]): Promise<Record<string, ChatProf
         font: r.equipped_font_style || 'default',
         color: r.name_color && r.name_color !== 'default' ? r.name_color : null,
         level: Number(r.level) || 1,
+        verified: Boolean(r.is_verified),
       }
     }
   }
@@ -236,7 +257,7 @@ function Avatar({ name, src, frame, size = 36, animateFrame }: { name: string; s
 }
 
 /** ||spoiler|| text stays blurred until tapped. */
-function Spoiler({ children }: { children: string }) {
+function Spoiler({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false)
   return (
     <button
@@ -253,11 +274,26 @@ function Spoiler({ children }: { children: string }) {
   )
 }
 
+/** Plain text with ":noto-…:" / ":7tv-…:" tokens turned into animated emojis (bigger when the message is only emojis). */
+function Emojified({ text, big }: { text: string; big?: boolean }) {
+  const out: ReactNode[] = []
+  let last = 0
+  for (const m of text.matchAll(EMO)) {
+    const at = m.index ?? 0
+    if (at > last) out.push(text.slice(last, at))
+    out.push(<EmojiImg key={at} kind={m[1]} id={m[2]} size={big ? 44 : 24} />)
+    last = at + m[0].length
+  }
+  if (last < text.length) out.push(text.slice(last))
+  return <>{out}</>
+}
+
 function RichText({ text }: { text: string }) {
   const parts = text.split(/(\|\|[^|]+?\|\|)/g)
+  const big = text.replace(EMO, '').trim() === '' && (text.match(EMO)?.length ?? 0) <= 5
   return (
     <p className="whitespace-pre-wrap break-words">
-      {parts.map((p, i) => (p.length > 4 && p.startsWith('||') && p.endsWith('||') ? <Spoiler key={i}>{p.slice(2, -2)}</Spoiler> : <span key={i}>{p}</span>))}
+      {parts.map((p, i) => (p.length > 4 && p.startsWith('||') && p.endsWith('||') ? <Spoiler key={i}><Emojified text={p.slice(2, -2)} /></Spoiler> : <span key={i}><Emojified text={p} big={big} /></span>))}
     </p>
   )
 }
@@ -561,7 +597,8 @@ export default function CommunityPage() {
   const [atBottom, setAtBottom] = useState(true)
 
   const scrollRef = useRef<HTMLDivElement>(null)
-  const inputRef = useRef<HTMLTextAreaElement>(null)
+  const inputRef = useRef<ChatInputHandle>(null)
+  const [pickerOpen, setPickerOpen] = useState(false)
   const stick = useRef(true)
   const fresh = useRef<Set<string>>(new Set())
   const firstLoad = useRef(true)
@@ -667,14 +704,6 @@ export default function CommunityPage() {
     return () => window.clearTimeout(t)
   }, [tagQuery])
 
-  /* composer grows with its text, up to a few lines */
-  useLayoutEffect(() => {
-    const el = inputRef.current
-    if (!el) return
-    el.style.height = 'auto'
-    el.style.height = `${Math.min(el.scrollHeight, 128)}px`
-  }, [text])
-
   async function send() {
     const content = text.trim()
     if (!content || sending) return
@@ -749,26 +778,13 @@ export default function CommunityPage() {
     }
   }
 
-  function onKey(e: RKeyboardEvent<HTMLTextAreaElement>) {
-    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
-      e.preventDefault()
-      void send()
-    }
-  }
-
   /** Wraps the selection (or the whole message) as a ||spoiler||. */
   function spoilerize() {
-    const el = inputRef.current
-    if (!el) return
-    const a = el.selectionStart ?? 0
-    const b = el.selectionEnd ?? 0
-    const hasSel = b > a
-    const from = hasSel ? a : 0
-    const to = hasSel ? b : text.length
-    const inner = text.slice(from, to)
-    const next = inner ? `${text.slice(0, from)}||${inner}||${text.slice(to)}` : `${text}||spoiler||`
+    const sel = inputRef.current?.selected() ?? ''
+    const inner = sel && text.includes(sel) ? sel : text
+    const next = inner ? (inner === text ? `||${text}||` : text.replace(inner, `||${inner}||`)) : '||spoiler||'
     setText(next.slice(0, MAX_LEN))
-    window.requestAnimationFrame(() => el.focus())
+    window.requestAnimationFrame(() => inputRef.current?.focus())
   }
 
   function spin() {
@@ -955,14 +971,14 @@ export default function CommunityPage() {
                       {activeVoices} {activeVoices === 1 ? 'member' : 'members'} chatting today · {channel.desc}
                     </p>
                   </div>
-                  {user && <button type="button" onClick={openName} className="flex items-center gap-2 rounded-full border border-border bg-card-2/60 py-1 pl-1 pr-3 text-xs font-semibold transition hover:border-accent/50 active:scale-95 lg:hidden" aria-label="Change your name">
+                  {user && <button type="button" onClick={openName} className="flex items-center gap-2 rounded-full border border-border  py-1 pl-1 pr-3 text-xs font-semibold transition hover:border-accent/50 active:scale-95 lg:hidden" aria-label="Change your name">
                     <Avatar name={name} src={myAvatar} size={26} />
                     <span className="max-w-[6.5rem] truncate">{name}</span>
                   </button>}
-                  <button type="button" onClick={() => setRankOpen(true)} aria-label="Open ranking" className="grid size-10 shrink-0 place-items-center rounded-full border border-border bg-card-2/60 text-yellow-400 transition hover:border-accent/50 active:scale-90 xl:hidden">
+                  <button type="button" onClick={() => setRankOpen(true)} aria-label="Open ranking" className="grid size-10 shrink-0 place-items-center rounded-full border border-border  text-yellow-400 transition hover:border-accent/50 active:scale-90 xl:hidden">
                     <Trophy className="size-4" />
                   </button>
-                  <button type="button" onClick={() => setPulseOpen(true)} aria-label="Open room pulse" className="grid size-10 shrink-0 place-items-center rounded-full border border-border bg-card-2/60 text-muted transition hover:border-accent/50 hover:text-foreground active:scale-90 xl:hidden">
+                  <button type="button" onClick={() => setPulseOpen(true)} aria-label="Open room pulse" className="grid size-10 shrink-0 place-items-center rounded-full border border-border  text-muted transition hover:border-accent/50 hover:text-foreground active:scale-90 xl:hidden">
                     <Users className="size-4" />
                   </button>
                 </div>
@@ -1075,6 +1091,7 @@ export default function CommunityPage() {
                                   ) : (
                                     <span className="min-w-0 truncate"><FancyName name={msgName} effect={nameEffect} font={nameFont} color={nameColor} /></span>
                                   )}
+                                  {(msg.user_id ? chatProfiles[msg.user_id]?.verified : false) && <BadgeCheck aria-label="Verified" className="size-3.5 shrink-0 text-accent" />}
                                   {level ? <span className="shrink-0 rounded-full bg-foreground/10 px-1.5 py-px text-[10px] font-bold tabular-nums text-foreground/70">Lv {level}</span> : null}
                                   <span className="shrink-0">{timeOf(msg.created_at)}</span>
                                   {msg.edited && <span className="shrink-0 italic">edited</span>}
@@ -1229,18 +1246,12 @@ export default function CommunityPage() {
                   </div>
                 </div>
 
-                <div className="flex items-end gap-2 rounded-[1.5rem] border border-border bg-card-2/70 p-1.5 pl-4 transition focus-within:border-accent/60 ">
-                  <textarea
-                    ref={inputRef}
-                    value={text}
-                    onChange={(e) => setText(e.target.value.slice(0, MAX_LEN))}
-                    onKeyDown={onKey}
-                    rows={1}
-                    enterKeyHint="send"
-                    placeholder={`Message #${channel.label}`}
-                    aria-label={`Message #${channel.label}`}
-                    className="max-h-32 min-h-9 flex-1 resize-none self-center bg-transparent py-1.5 text-[0.95rem] leading-snug text-foreground outline-none placeholder:text-muted"
-                  />
+                <div className="relative flex items-end gap-2 rounded-[1.5rem] border border-border bg-card-2/70 p-1.5 pl-2 transition focus-within:border-accent/60">
+                  {pickerOpen && <EmojiPicker onPick={(t) => { inputRef.current?.insert(t) }} onClose={() => setPickerOpen(false)} />}
+                  <button type="button" onClick={() => setPickerOpen((o) => !o)} aria-label="Emojis" aria-expanded={pickerOpen} className={cn('grid size-9 shrink-0 place-items-center rounded-full transition active:scale-90', pickerOpen ? 'text-accent' : 'text-muted hover:text-foreground')}>
+                    <Smile className="size-5" />
+                  </button>
+                  <ChatInput ref={inputRef} value={text} onChange={setText} onEnter={() => void send()} max={MAX_LEN} placeholder={`Message #${channel.label}`} label={`Message #${channel.label}`} />
                   {text.length > MAX_LEN - 120 && <span className={cn('self-center pr-1 text-xs tabular-nums', text.length >= MAX_LEN ? 'text-red-400' : 'text-muted')}>{MAX_LEN - text.length}</span>}
                   <button type="button" onClick={() => void send()} disabled={!text.trim() || sending} aria-label="Send message" className="grid size-10 shrink-0 place-items-center rounded-full bg-accent text-accent-fg transition enabled:hover:brightness-110 enabled:active:scale-90 disabled:opacity-35">
                     {sending ? <Loader2 className="size-4 animate-spin" /> : <Send className="ml-0.5 size-4" />}

@@ -137,7 +137,7 @@ export function WinterIntro({ onFinish }: WinterIntroProps) {
             <img
               src="/winter/anime_character.png"
               alt="Happy Winter Anime Girl"
-              className="h-48 w-auto max-w-[14rem] sm:h-60 sm:max-w-[17rem] object-contain drop-shadow-[0_12px_36px_rgba(56,189,248,0.4)]"
+              className="h-48 w-auto max-w-[14rem] sm:h-60 sm:max-w-[17rem] object-contain"
             />
 
             {/* Glowing Lens Flare & Pulsing Starlight on the snowflake in her hand */}
@@ -150,13 +150,13 @@ export function WinterIntro({ onFinish }: WinterIntroProps) {
               className="pointer-events-none absolute right-[18%] top-[16%] flex items-center justify-center"
             >
               {/* Outer soft aura ring */}
-              <div className="absolute size-10 rounded-full bg-cyan-300/35 blur-md" />
+              <div className="absolute size-10 rounded-full bg-accent/35 blur-md" />
               {/* Core golden/cyan star glint */}
-              <div className="absolute size-3 rounded-full bg-white shadow-[0_0_16px_rgba(255,255,255,0.9),0_0_30px_rgba(56,189,248,0.8)]" />
+              <div className="absolute size-3 rounded-full bg-white" />
               {/* Horizontal flare beam */}
-              <div className="absolute h-[1.5px] w-12 bg-gradient-to-r from-transparent via-cyan-200 to-transparent" />
+              <div className="absolute h-[1.5px] w-12 bg-gradient-to-r from-transparent via-accent to-transparent" />
               {/* Vertical flare beam */}
-              <div className="absolute w-[1.5px] h-12 bg-gradient-to-b from-transparent via-cyan-200 to-transparent" />
+              <div className="absolute w-[1.5px] h-12 bg-gradient-to-b from-transparent via-accent to-transparent" />
             </motion.div>
           </motion.div>
         </motion.div>
@@ -171,11 +171,11 @@ export function WinterIntro({ onFinish }: WinterIntroProps) {
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.75, delay: 0.28, ease: 'easeOut' }}
-            className="flex items-center gap-2 text-xs font-bold tracking-[0.35em] text-sky-200/90 uppercase drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]"
+            className="flex items-center gap-2 text-xs font-bold tracking-[0.35em] text-accent/90 uppercase"
             style={{ fontFamily: "'Comfortaa', 'Outfit', sans-serif" }}
           >
             <span>冬の季節</span>
-            <span className="text-sky-400">•</span>
+            <span className="text-accent">•</span>
             <span>ZENKAI WINTER 2026</span>
           </motion.div>
 
@@ -188,11 +188,11 @@ export function WinterIntro({ onFinish }: WinterIntroProps) {
               delay: 0.85,
               ease: [0.16, 1, 0.3, 1],
             }}
-            className="mt-3 text-5xl sm:text-7xl font-bold tracking-wide text-white drop-shadow-[0_0_36px_rgba(56,189,248,0.65)]"
+            className="mt-3 text-5xl sm:text-7xl font-bold tracking-wide text-white"
             style={{ fontFamily: "'Mountains of Christmas', 'Sniglet', cursive" }}
           >
             Welcome to{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-200 via-sky-300 to-indigo-200 drop-shadow-[0_0_40px_rgba(56,189,248,0.85)]">
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-accent via-accent to-indigo-200">
               Winter
             </span>
           </motion.h1>
@@ -206,7 +206,7 @@ export function WinterIntro({ onFinish }: WinterIntroProps) {
               delay: 1.65,
               ease: [0.16, 1, 0.3, 1],
             }}
-            className="mt-3 text-sm sm:text-base font-medium text-slate-200 drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)] max-w-md leading-relaxed"
+            className="mt-3 text-sm sm:text-base font-medium text-slate-200 max-w-md leading-relaxed"
             style={{ fontFamily: "'Comfortaa', sans-serif" }}
           >
             The cold nights have arrived. Grab a warm blanket and cozy up with Zenkai.
@@ -217,7 +217,7 @@ export function WinterIntro({ onFinish }: WinterIntroProps) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 0.65 }}
             transition={{ duration: 0.6, delay: 2.2 }}
-            className="mt-7 text-[11px] font-medium tracking-widest text-slate-300 uppercase drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]"
+            className="mt-7 text-[11px] font-medium tracking-widest text-slate-300 uppercase"
             style={{ fontFamily: "'Comfortaa', sans-serif" }}
           >
             tap or click anywhere to enter

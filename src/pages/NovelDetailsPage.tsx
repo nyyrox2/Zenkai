@@ -72,7 +72,7 @@ function Details({ source, slug }: { source: NovelSource; slug: string }) {
         <div className="absolute inset-0 bg-gradient-to-b from-background/40 via-background/70 to-background" />
 
         <div className="relative mx-auto max-w-6xl">
-          <button type="button" onClick={back} className="mb-6 inline-flex items-center gap-2 rounded-full border border-border bg-card/60 px-4 py-2 text-sm font-medium backdrop-blur transition hover:bg-card active:scale-95">
+          <button type="button" onClick={back} className="mb-6 inline-flex items-center gap-2 rounded-full border border-border  px-3.5 py-1.5 text-sm font-medium backdrop-blur transition hover:bg-card active:scale-95">
             <ArrowLeft className="size-4" /> Back
           </button>
 

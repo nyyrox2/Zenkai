@@ -86,7 +86,7 @@ export function ServerPopup({ servers, value, onPick }: { servers: ServerOpt[]; 
 
         <AnimatePresence>
           {open && (
-            <motion.ul role="listbox" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.08 } }} className="space-y-0.5 p-1.5 pt-0">
+            <motion.ul role="listbox" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.08 } }} className="max-h-[55vh] space-y-0.5 overflow-y-auto p-1.5 pt-0">
               {servers.map((s, i) => {
                 const active = s.id === value
                 return (

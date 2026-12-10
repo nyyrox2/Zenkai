@@ -1,29 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import {
-  ArrowLeft,
-  AtSign,
-  Camera,
-  Check,
-  Crop,
-  FileText,
-  Frame,
-  ImagePlus,
-  Images,
-  Palette,
-  Pencil,
-  Save,
-  Search,
-  Trash2,
-  UserRound,
-  X,
-  ChevronsUp,
-  Lock,
-  Calendar,
-  Users,
-  Flame,
-  type LucideIcon,
-} from 'lucide-react'
+import { ArrowLeft, ArrowRight, AtSign, Calendar, Camera, Check, ChevronsUp, Crop, FileText, Flame, Frame, ImagePlus, Images, Lock, Palette, Pencil, Save, Search, Trash2, UserRound, Users, X, type LucideIcon } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Avatar } from './Avatar'
 import { CustomSelect } from './CustomSelect'
@@ -218,7 +195,7 @@ export function ProfileHero({
 
                 <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-white/10 border border-white/5">
                   <div
-                    className="h-full rounded-full transition-all duration-700 bg-gradient-to-r from-accent via-rose-500 to-amber-400 shadow-[0_0_10px_rgba(244,63,94,0.5)]"
+                    className="h-full rounded-full transition-all duration-700 bg-gradient-to-r from-accent via-rose-500 to-amber-400"
                     style={{ width: `${progress.percent}%` }}
                   />
                 </div>
@@ -263,7 +240,7 @@ export function ProfileHero({
               <button
                 type="button"
                 onClick={() => onEdit()}
-                className="inline-flex h-8 items-center gap-1.5 rounded-full bg-accent px-4 text-xs font-bold text-accent-fg shadow-md shadow-accent/25 transition hover:brightness-110 active:scale-95"
+                className="inline-flex h-8 items-center gap-1.5 rounded-full bg-accent px-4 text-xs font-bold text-accent-fg transition hover:brightness-110 active:scale-95"
               >
                 <Palette className="size-3.5" />
                 <span>Customize</span>
@@ -547,20 +524,20 @@ export function ProfileEditor({
 
     if (kind === 'avatar') {
       if (isAnimated && !canUploadAnimatedAvatar(ascensionLevel)) {
-        toast('🔒 Animated GIF/APNG avatars unlock at Level 20 (B-Rank Hunter)!', 'error')
+        toast('Animated GIF/APNG avatars unlock at Level 20 (B-Rank Hunter)!', 'error')
         return
       }
       if (!canUploadCustomAvatar(ascensionLevel)) {
-        toast('🔒 Custom Avatar upload unlocks at Level 5 (D-Rank Hunter)!', 'error')
+        toast('Custom Avatar upload unlocks at Level 5 (D-Rank Hunter)!', 'error')
         return
       }
     } else if (kind === 'banner') {
       if (isAnimated && !canUploadAnimatedBanner(ascensionLevel)) {
-        toast('🔒 Animated GIF/APNG banners unlock at Level 30 (A-Rank Hunter)!', 'error')
+        toast('Animated GIF/APNG banners unlock at Level 30 (A-Rank Hunter)!', 'error')
         return
       }
       if (!canUploadCustomBanner(ascensionLevel)) {
-        toast('🔒 Custom Banner upload unlocks at Level 10 (C-Rank Hunter)!', 'error')
+        toast('Custom Banner upload unlocks at Level 10 (C-Rank Hunter)!', 'error')
         return
       }
     }
@@ -627,7 +604,7 @@ export function ProfileEditor({
         <button
           type="button"
           onClick={finish}
-          className="inline-flex items-center gap-1.5 rounded-full bg-accent px-5 py-2 text-sm font-bold text-accent-fg shadow-lg shadow-accent/25 transition hover:brightness-110 active:scale-95"
+          className="inline-flex items-center gap-1.5 rounded-full bg-accent px-5 py-2 text-sm font-bold text-accent-fg transition hover:brightness-110 active:scale-95"
         >
           <Check className="size-4" />
           <span>Done</span>
@@ -766,7 +743,7 @@ export function ProfileEditor({
                     stage({ bio: bio.trim() })
                     toast('Bio saved successfully!', 'success')
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-xs font-bold text-accent-fg shadow-md shadow-accent/20 transition hover:brightness-110 active:scale-95"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-xs font-bold text-accent-fg transition hover:brightness-110 active:scale-95"
                 >
                   <Save className="size-3.5" />
                   <span>Save Bio</span>
@@ -848,7 +825,7 @@ export function ProfileEditor({
                   <button
                     type="submit"
                     disabled={savingUsername || !usernameInput.trim()}
-                    className="inline-flex h-10 items-center gap-2 rounded-2xl bg-accent px-5 text-sm font-bold text-accent-fg shadow-md shadow-accent/20 transition hover:brightness-110 active:scale-95 disabled:opacity-50"
+                    className="inline-flex h-10 items-center gap-2 rounded-2xl bg-accent px-5 text-sm font-bold text-accent-fg transition hover:brightness-110 active:scale-95 disabled:opacity-50"
                   >
                     <Save className="size-4" />
                     <span>{savingUsername ? 'Saving…' : 'Save Username'}</span>
@@ -888,7 +865,7 @@ export function ProfileEditor({
                 )}
                 onClick={() => {
                   if (!canUploadCustomAvatar(ascensionLevel)) {
-                    toast('🔒 Custom Avatar upload unlocks at Level 5! Complete daily quests to level up.', 'error')
+                    toast('Custom Avatar upload unlocks at Level 5! Complete daily quests to level up.', 'error')
                     return
                   }
                   files.avatar.current?.click()
@@ -897,7 +874,7 @@ export function ProfileEditor({
                 {!canUploadCustomAvatar(ascensionLevel) ? (
                   <>
                     <Lock className="size-4 text-amber-500" />
-                    <span>Upload photo (🔒 Level 5)</span>
+                    <span>Upload photo · Level 5</span>
                   </>
                 ) : (
                   <>
@@ -1041,7 +1018,7 @@ export function ProfileEditor({
                       whileTap={{ scale: isUnlocked ? 0.94 : 1 }}
                       onClick={() => {
                         if (!isUnlocked) {
-                          toast(`🔒 Requires Hunter Level ${reqLvl} to unlock!`, 'error')
+                          toast(`Requires Hunter Level ${reqLvl} to unlock!`, 'error')
                           return
                         }
                         stage({ frame: f.id })
@@ -1127,7 +1104,7 @@ export function ProfileEditor({
                 )}
                 onClick={() => {
                   if (!canUploadCustomBanner(ascensionLevel)) {
-                    toast('🔒 Custom Banner upload unlocks at Level 10! Complete missions to level up.', 'error')
+                    toast('Custom Banner upload unlocks at Level 10! Complete missions to level up.', 'error')
                     return
                   }
                   files.banner.current?.click()
@@ -1136,7 +1113,7 @@ export function ProfileEditor({
                 {!canUploadCustomBanner(ascensionLevel) ? (
                   <>
                     <Lock className="size-4 text-amber-500" />
-                    <span>Upload banner (🔒 Level 10)</span>
+                    <span>Upload banner · Level 10</span>
                   </>
                 ) : (
                   <>
@@ -1222,7 +1199,7 @@ export function ProfileEditor({
                 to="/ascension"
                 className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card-2/60 px-4 py-1.5 text-xs font-mono font-bold text-foreground hover:border-accent hover:text-accent transition"
               >
-                <span>Full Hunter System ➔</span>
+                <span>Full Hunter System <ArrowRight className="inline size-3.5" /></span>
               </Link>
             </div>
 
@@ -1242,7 +1219,7 @@ export function ProfileEditor({
                       key={col.id}
                       onClick={() => {
                         if (!unlocked) {
-                          toast(`🔒 Requires Hunter Level ${col.minLevel}!`, 'error')
+                          toast(`Requires Hunter Level ${col.minLevel}!`, 'error')
                           return
                         }
                         const val = col.id === 'default' ? null : col.id
@@ -1283,7 +1260,7 @@ export function ProfileEditor({
                         {isEquipped ? (
                           <span className="text-accent font-bold text-[10px]">ACTIVE</span>
                         ) : !unlocked ? (
-                          <span className="text-amber-500 text-[10px]">🔒 Lv {col.minLevel}</span>
+                          <span className="text-amber-500 text-[10px]"><Lock className="inline size-3 -translate-y-px" /> Lv {col.minLevel}</span>
                         ) : (
                           <span className="text-muted text-[10px]">Pick</span>
                         )}
@@ -1312,7 +1289,7 @@ export function ProfileEditor({
                       key={f.id}
                       onClick={() => {
                         if (!unlocked) {
-                          toast(`🔒 Requires Hunter Level ${f.minLevel}!`, 'error')
+                          toast(`Requires Hunter Level ${f.minLevel}!`, 'error')
                           return
                         }
                         stageCosmetic('font', isEquipped ? 'default' : f.id)
@@ -1382,7 +1359,7 @@ export function ProfileEditor({
                       key={eff.id}
                       onClick={() => {
                         if (!unlocked) {
-                          toast(`🔒 Requires Hunter Level ${eff.minLevel}!`, 'error')
+                          toast(`Requires Hunter Level ${eff.minLevel}!`, 'error')
                           return
                         }
                         stageCosmetic('effect', isEquipped ? 'none' : eff.id)
@@ -1432,7 +1409,7 @@ export function ProfileEditor({
                       <div className="mt-3 pt-2 border-t border-border/50 flex items-center justify-between text-xs font-mono">
                         <span className="text-[10px] text-muted">Surface Shader</span>
                         <span className={cn('font-bold', isEquipped ? 'text-accent' : unlocked ? 'text-accent' : 'text-amber-500')}>
-                          {isEquipped ? '✓ EQUIPPED' : unlocked ? 'EQUIP' : `🔒 Lv ${eff.minLevel}`}
+                          {isEquipped ? <><Check className="inline size-3.5" /> EQUIPPED</> : unlocked ? 'EQUIP' : <><Lock className="inline size-3 -translate-y-px" /> Lv {eff.minLevel}</>}
                         </span>
                       </div>
                     </div>
@@ -1456,7 +1433,7 @@ export function ProfileEditor({
                       key={t.title}
                       onClick={() => {
                         if (!unlocked) {
-                          toast(`🔒 Requires Hunter Level ${t.minLevel}!`, 'error')
+                          toast(`Requires Hunter Level ${t.minLevel}!`, 'error')
                           return
                         }
                         stageCosmetic('title', t.title)
@@ -1479,7 +1456,7 @@ export function ProfileEditor({
                           {isEquipped ? (
                             <span className="text-[10px] font-mono font-bold text-accent">ACTIVE</span>
                           ) : !unlocked ? (
-                            <span className="text-[10px] font-mono text-amber-500">🔒 LOCKED</span>
+                            <span className="text-[10px] font-mono text-amber-500"><Lock className="inline size-3 -translate-y-px" /> LOCKED</span>
                           ) : null}
                         </div>
 

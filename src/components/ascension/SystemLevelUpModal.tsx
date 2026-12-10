@@ -1,3 +1,4 @@
+import { ArrowRight } from 'lucide-react'
 import React, { useEffect } from 'react'
 import {
   ascensionCell,
@@ -61,32 +62,26 @@ export const SystemLevelUpModal: React.FC = () => {
   return (
     <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/85 backdrop-blur-xl animate-in fade-in duration-300">
       {/* Background Holographic Halo */}
-      <div
-        className="absolute -inset-10 opacity-30 blur-3xl pointer-events-none rounded-full"
-        style={{
-          background: `radial-gradient(circle, ${rank.color} 0%, transparent 70%)`,
-        }}
-      />
 
       {/* Solo Leveling System Window */}
       <div
-        className="relative w-full max-w-lg overflow-hidden rounded-2xl border border-cyan-500/50 bg-[#090b10] shadow-[0_0_50px_rgba(0,240,255,0.25)] text-white p-6 sm:p-8"
+        className="relative w-full max-w-lg overflow-hidden rounded-2xl border border-accent/50 bg-[#090b10] text-white p-6 sm:p-8"
         style={{
           borderColor: rank.borderColor,
           boxShadow: `0 0 40px ${rank.glowColor}`,
         }}
       >
         {/* Top Tech Border Banner */}
-        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-cyan-400 to-transparent" />
+        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-accent to-transparent" />
 
         {/* System Header */}
         <div className="flex items-center justify-between pb-4 border-b border-white/10">
           <div className="flex items-center gap-2">
             <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-cyan-500"></span>
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-accent"></span>
             </span>
-            <span className="font-mono text-xs uppercase tracking-widest text-cyan-400 font-semibold">
+            <span className="font-mono text-xs uppercase tracking-widest text-accent font-semibold">
               SYSTEM NOTIFICATION // QUEST REWARD
             </span>
           </div>
@@ -96,31 +91,31 @@ export const SystemLevelUpModal: React.FC = () => {
             className="text-xs font-mono text-white/50 hover:text-white px-2 py-0.5 rounded border border-white/10 transition-colors"
             title={state.soundEnabled ? 'Mute level up chime' : 'Unmute level up chime'}
           >
-            {state.soundEnabled ? '🔊 SFX ON' : '🔇 SFX OFF'}
+            {state.soundEnabled ? 'SFX on' : 'SFX off'}
           </button>
         </div>
 
         {/* Level Up Announcement */}
         <div className="text-center py-6">
-          <div className="inline-block px-3 py-1 mb-2 rounded-full border border-cyan-500/30 bg-cyan-950/40 text-cyan-300 text-xs font-mono uppercase tracking-widest font-bold">
+          <div className="inline-block px-3 py-1 mb-2 rounded-full border border-accent/30 bg-accent/40 text-accent text-xs font-mono uppercase tracking-widest font-bold">
             LEVEL UP!
           </div>
 
           <h2 className="text-4xl sm:text-5xl font-black font-display tracking-tight text-white mb-2">
-            LEVEL <span className="text-cyan-400 font-mono">{levelUp.newLevel}</span>
+            LEVEL <span className="text-accent font-mono">{levelUp.newLevel}</span>
           </h2>
 
           <div className="flex items-center justify-center gap-3 mt-3">
             <span className="text-sm text-white/50 font-mono">
               LVL {levelUp.oldLevel}
             </span>
-            <span className="text-cyan-400 font-bold">➔</span>
+            <ArrowRight className="size-3.5 text-accent" />
             <HunterRankBadge levelOrTier={levelUp.newLevel} size="md" showTitle={true} />
           </div>
 
           {isRankUp && (
             <div className="mt-4 p-2.5 rounded-xl border border-amber-500/40 bg-amber-950/30 text-amber-300 text-xs font-mono font-semibold animate-pulse">
-              ⚡ RANK AWAKENING: PROMOTED TO {rank.name} ({rank.title})!
+              RANK AWAKENING: PROMOTED TO {rank.name} ({rank.title})!
             </div>
           )}
         </div>
@@ -152,7 +147,7 @@ export const SystemLevelUpModal: React.FC = () => {
         <div className="pt-4 border-t border-white/10">
           <button
             onClick={() => dismissLevelUp()}
-            className="w-full py-3 px-4 rounded-xl font-mono text-sm uppercase tracking-wider font-bold transition-all duration-300 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-black shadow-[0_0_20px_rgba(0,240,255,0.4)] active:scale-[0.98]"
+            className="w-full py-3 px-4 rounded-xl font-mono text-sm uppercase tracking-wider font-bold transition-all duration-300 bg-gradient-to-r from-accent to-blue-600 hover:from-accent hover:to-blue-500 text-black active:scale-[0.98]"
           >
             CONFIRM & CONTINUE
           </button>

@@ -737,7 +737,7 @@ function ReaderSettings({ prefs, update, onReset }: { prefs: MangaPrefs; update:
         </div>
       )}
 
-      <button type="button" onClick={onReset} className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-current/20 py-3 text-sm font-semibold transition active:scale-95">
+      <button type="button" onClick={onReset} className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-current/20 py-2.5 text-sm font-semibold transition active:scale-95">
         <RotateCcw className="size-4" /> Reset to defaults
       </button>
       <p className="hidden text-center text-[11px] opacity-50 sm:block">Keys: ← → turn · C chapters · S settings · F fullscreen · A auto scroll · [ ] chapter</p>

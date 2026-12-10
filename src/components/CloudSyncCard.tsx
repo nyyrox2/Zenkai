@@ -256,7 +256,7 @@ export function AccountPanel() {
               {busy === k ? <RefreshCw className="size-4 animate-spin" /> : <Icon className="size-4" />} {label}
             </button>
           ))}
-          <button type="button" onClick={signOut} className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-full border border-border px-4 text-sm font-semibold text-muted transition hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-400 active:scale-95">
+          <button type="button" onClick={signOut} className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-full border border-border px-3.5 text-sm font-semibold text-muted transition hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-400 active:scale-95">
             <LogOut className="size-4" /> Sign out
           </button>
         </div>

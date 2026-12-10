@@ -114,7 +114,7 @@ function LatestEpisodeCard({ item, onShowPreview, onKeepPreviewOpen, onClosePrev
 
         {/* Floating pure text for Episode with soft drop shadow (no background box) */}
         <div className="absolute bottom-2.5 left-3 pointer-events-none">
-          <span className="text-[11.5px] sm:text-[12px] font-semibold tracking-wide text-neutral-100 drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]">
+          <span className="text-[11.5px] sm:text-[12px] font-semibold tracking-wide text-neutral-100">
             Episode {item.episode}
           </span>
         </div>

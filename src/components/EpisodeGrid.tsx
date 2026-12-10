@@ -51,7 +51,7 @@ export function EpisodeGrid({
           const on = n === current
           const cls = cn(
             'grid h-11 place-items-center rounded-xl border text-sm font-semibold tabular-nums transition',
-            on ? 'border-transparent bg-accent text-accent-fg shadow-lg shadow-accent/30' : 'border-border bg-card/60',
+            on ? 'border-transparent bg-accent text-accent-fg' : 'border-border bg-card/60',
             aired && !on && 'hover:bg-foreground hover:text-background active:scale-95',
             !aired && 'cursor-not-allowed opacity-35',
           )

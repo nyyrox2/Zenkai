@@ -777,7 +777,7 @@ export default function MessagesPage() {
                                 className={cn(
                                   'relative max-w-[85%] sm:max-w-[70%] rounded-2xl px-3.5 py-2 text-xs sm:text-sm leading-relaxed shadow-sm',
                                   isMe
-                                    ? 'bg-accent text-accent-fg rounded-br-sm shadow-accent/15'
+                                    ? 'bg-accent text-accent-fg rounded-br-sm'
                                     : 'border border-border bg-card-2 text-foreground rounded-bl-sm'
                                 )}
                               >

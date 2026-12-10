@@ -1,6 +1,6 @@
 import { memo, useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { Star } from 'lucide-react'
+import { ArrowRight, Star } from 'lucide-react'
 import type { CardItem } from '../types/anime'
 import { cn, formatLabel, toScore10 } from '../lib/utils'
 import { ListButton } from './ListButton'
@@ -74,7 +74,7 @@ export const AnimeCard = memo(function AnimeCard({
           ) : null}
 
           {rank !== undefined && (
-            <span className="absolute bottom-1 left-2.5 font-display text-5xl font-black leading-none text-white/95 drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]">
+            <span className="absolute bottom-1 left-2.5 font-display text-5xl font-black leading-none text-white/95">
               {rank}
             </span>
           )}
@@ -87,7 +87,7 @@ export const AnimeCard = memo(function AnimeCard({
                 </span>
               ))}
             </div>
-            <span className="mt-2 text-xs font-semibold text-white">View details →</span>
+            <span className="mt-2 text-xs font-semibold text-white">View details <ArrowRight className="inline size-3 -translate-y-px" /></span>
           </div>
         </div>
 

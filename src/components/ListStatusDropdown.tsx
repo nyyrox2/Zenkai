@@ -44,7 +44,7 @@ const STATUS_ICONS: Record<ListStatus, any> = {
 
 const STATUS_COLORS: Record<ListStatus, string> = {
   watching: 'text-emerald-400',
-  planning: 'text-sky-400',
+  planning: 'text-accent',
   completed: 'text-blue-400',
   paused: 'text-amber-400',
   dropped: 'text-rose-400',
@@ -142,7 +142,7 @@ export function ListStatusDropdown({ item, className, onRequestNewList }: ListSt
         <div className="flex items-center gap-1.5 shrink-0 ml-1">
           {item.favorite && (
             <span title="In Favorites" className="grid place-items-center">
-              <Heart className="size-3.5 fill-red-500 text-red-500 drop-shadow-[0_0_6px_rgba(239,68,68,0.7)]" />
+              <Heart className="size-3.5 fill-red-500 text-red-500" />
             </span>
           )}
           <ChevronDown

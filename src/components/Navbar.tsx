@@ -89,7 +89,7 @@ export function Navbar() {
 
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           {!anime && (
-            <Link to={`/${section}`} className={cn('shrink-0 items-center gap-2 rounded-full border border-border bg-card/60 px-3 py-1.5 text-xs font-semibold backdrop-blur transition active:scale-95 sm:px-3.5 sm:text-sm', movies ? 'hidden sm:inline-flex' : 'inline-flex')}>
+            <Link to={`/${section}`} className={cn('shrink-0 items-center gap-2 rounded-full border border-border  px-3 py-1.5 text-xs font-semibold backdrop-blur transition active:scale-95 sm:px-3.5 sm:text-sm', movies ? 'hidden sm:inline-flex' : 'inline-flex')}>
               <span className="font-display text-accent">{section === 'novel' ? '小説' : movies ? '映画' : '漫画'}</span>
               {section === 'novel' ? 'Novels' : movies ? 'Movies' : 'Manga'}
             </Link>

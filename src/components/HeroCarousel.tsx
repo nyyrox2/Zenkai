@@ -56,7 +56,7 @@ function Heading({ title, logo, loaded }: { title: string; logo: string | null; 
           onLoad={() => setOk(true)}
           onError={() => setBad(true)}
           className={cn(
-            'max-h-24 w-auto max-w-[80%] object-contain object-center drop-shadow-[0_8px_32px_rgba(0,0,0,0.85)] transition-all duration-700 sm:max-h-32 lg:max-h-36 lg:max-w-[60%] lg:object-left',
+            'max-h-24 w-auto max-w-[80%] object-contain object-center transition-all duration-700 sm:max-h-32 lg:max-h-36 lg:max-w-[60%] lg:object-left',
             ok ? 'relative opacity-100' : 'pointer-events-none absolute opacity-0',
           )}
         />
@@ -99,7 +99,7 @@ function SaveButton({ media }: { media: AniMedia }) {
       className={cn(
         'grid size-12 place-items-center rounded-full border backdrop-blur-md transition active:scale-90',
         inList
-          ? 'border-accent bg-accent/25 text-accent shadow-md shadow-accent/20'
+          ? 'border-accent bg-accent/25 text-accent'
           : 'border-white/20 bg-black/40 text-white hover:bg-white/20'
       )}
     >

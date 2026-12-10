@@ -1,13 +1,15 @@
 import { Heart, Play } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { openAd } from '../lib/ads'
+import { isApk } from '../lib/native'
 import { toast } from '../lib/toast'
 import { cn } from '../lib/utils'
 
-const watch = () => (openAd(), toast('Thank you for supporting Zenkai ❤', 'success'))
+const watch = () => (openAd(), toast('Thank you for supporting Zenkai', 'success'))
 
 /** Minimal "Support Zenkai" row shown under the server picker on the players. */
 export function SupportCard({ className }: { className?: string }) {
+  if (isApk) return null // no ads in the app
   return (
     <div className={cn('flex flex-wrap items-center gap-x-4 gap-y-2.5 border-t border-border pt-4', className)}>
       <Heart className="size-4 shrink-0 fill-accent text-accent" />
@@ -18,7 +20,7 @@ export function SupportCard({ className }: { className?: string }) {
         <Link to="/support" className="rounded-full bg-accent px-4 py-2 text-xs font-bold text-accent-fg transition active:scale-95">
           Fund
         </Link>
-        <button type="button" onClick={watch} className="inline-flex items-center gap-1.5 rounded-full border border-border px-4 py-2 text-xs font-bold transition hover:bg-foreground/[0.06] active:scale-95">
+        <button type="button" onClick={watch} className="inline-flex items-center gap-1.5 rounded-full border border-border px-3.5 py-1.5 text-xs font-bold transition hover:bg-foreground/[0.06] active:scale-95">
           <Play className="size-3.5 fill-current" /> Watch ad
         </button>
       </div>

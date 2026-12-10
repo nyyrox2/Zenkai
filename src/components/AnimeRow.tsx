@@ -47,7 +47,7 @@ export function AnimeRow({
         </div>
         <div className="flex items-center gap-2">
         {viewAll && (
-          <Link to={viewAll} className="rounded-full border border-border bg-card/60 px-4 py-2 text-sm font-semibold transition hover:bg-foreground hover:text-background active:scale-95">
+          <Link to={viewAll} className="rounded-full border border-border  px-3.5 py-1.5 text-sm font-semibold transition hover:bg-foreground hover:text-background active:scale-95">
             View all
           </Link>
         )}

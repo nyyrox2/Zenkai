@@ -129,7 +129,7 @@ export default function LandingPage() {
               </div>
 
               <div className="mt-5 flex justify-center sm:mt-6">
-                <button type="button" onClick={surprise} className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-semibold text-muted transition hover:border-foreground/30 hover:text-foreground active:scale-95">
+                <button type="button" onClick={surprise} className="inline-flex items-center gap-2 rounded-full border border-border px-3.5 py-1.5 text-sm font-semibold text-muted transition hover:border-foreground/30 hover:text-foreground active:scale-95">
                   <Shuffle className="size-4" />
                   Can’t decide? Surprise me
                 </button>

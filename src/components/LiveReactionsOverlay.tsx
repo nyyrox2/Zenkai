@@ -50,7 +50,7 @@ const ReactionBubble = memo(function ReactionBubble({ b }: { b: Bubble }) {
         initial={{ opacity: 0, scale: 0.4 }}
         animate={{ opacity: [0, 0, 1, 1], scale: [0.4, 0.4, 1.2, 1] }}
         transition={{ duration: LIFE / 1000, times: [0, 0.3, 0.5, 1], ease: 'easeOut' }}
-        className="absolute inset-0 grid place-items-center text-[28px] leading-none drop-shadow-[0_2px_6px_rgba(0,0,0,0.6)] sm:text-[38px]"
+        className="absolute inset-0 grid place-items-center text-[28px] leading-none sm:text-[38px]"
       >
         {b.emoji}
       </motion.span>

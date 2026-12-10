@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Heart, Play, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
+import { isApk } from '../lib/native'
 import { openAd, popupShown, popupSnoozed, shouldShowPopup } from '../lib/ads'
 import { toast } from '../lib/toast'
 
@@ -9,7 +10,8 @@ import { toast } from '../lib/toast'
  * Occasional "Support Zenkai" sheet while browsing. Never on players, readers, chats or embeds (`enabled`),
  * at most once per 15 min, only after a few page changes, and always dismissible. The ad opens only on "Watch ad".
  */
-export function AdPopup({ enabled }: { enabled: boolean }) {
+export function AdPopup({ enabled: on }: { enabled: boolean }) {
+  const enabled = on && !isApk
   const { pathname } = useLocation()
   const [open, setOpen] = useState(false)
 
@@ -29,7 +31,7 @@ export function AdPopup({ enabled }: { enabled: boolean }) {
   }, [enabled])
 
   const later = () => (popupSnoozed(), setOpen(false))
-  const watch = () => (openAd(), toast('Thank you for supporting Zenkai ❤', 'success'), setOpen(false))
+  const watch = () => (openAd(), toast('Thank you for supporting Zenkai', 'success'), setOpen(false))
 
   useEffect(() => {
     if (!open) return
@@ -60,11 +62,10 @@ export function AdPopup({ enabled }: { enabled: boolean }) {
             aria-labelledby="ad-title"
             className="relative mx-auto w-full max-w-sm overflow-hidden rounded-3xl border border-white/10 bg-neutral-950/90 p-6 text-center text-white shadow-2xl shadow-black/60 backdrop-blur-xl"
           >
-            <span aria-hidden className="pointer-events-none absolute -top-16 left-1/2 size-44 -translate-x-1/2 rounded-full bg-accent/25 blur-3xl" />
             <button type="button" onClick={later} aria-label="Close" className="absolute right-4 top-4 grid size-8 place-items-center rounded-full text-white/50 transition hover:bg-white/10 hover:text-white">
               <X className="size-4" />
             </button>
-            <span className="relative mx-auto grid size-14 place-items-center rounded-2xl bg-accent text-accent-fg shadow-[0_0_32px_var(--glow)]">
+            <span className="relative mx-auto grid size-14 place-items-center rounded-2xl bg-accent text-accent-fg">
               <Heart className="size-6" />
             </span>
             <p className="relative mt-4 text-[10px] font-semibold uppercase tracking-[0.2em] text-accent">Sponsored · Support Zenkai</p>
@@ -76,10 +77,10 @@ export function AdPopup({ enabled }: { enabled: boolean }) {
               <Link to="/support" onClick={() => setOpen(false)} className="inline-flex items-center justify-center gap-2 rounded-full bg-white py-3 text-sm font-bold text-black transition active:scale-95">
                 <Heart className="size-4" /> Fund Zenkai
               </Link>
-              <button type="button" onClick={watch} className="inline-flex items-center justify-center gap-2 rounded-full bg-accent py-3 text-sm font-bold text-accent-fg shadow-lg shadow-accent/30 transition active:scale-95">
+              <button type="button" onClick={watch} className="inline-flex items-center justify-center gap-2 rounded-full bg-accent py-3 text-sm font-bold text-accent-fg transition active:scale-95">
                 <Play className="size-4 fill-current" /> Watch ad
               </button>
-              <button type="button" onClick={later} className="rounded-full border border-white/10 py-3 text-sm font-semibold text-white/70 transition hover:bg-white/5 active:scale-95">
+              <button type="button" onClick={later} className="rounded-full border border-white/10 py-2.5 text-sm font-semibold text-white/70 transition hover:bg-white/5 active:scale-95">
                 Maybe later
               </button>
             </div>

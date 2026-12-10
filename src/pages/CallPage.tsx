@@ -444,7 +444,7 @@ export default function CallPage() {
               type="button"
               onClick={handleHangUp}
               title="End call"
-              className="grid size-15 sm:size-16 place-items-center rounded-full bg-[#e8294c] hover:bg-[#ff2d55] text-white shadow-xl shadow-rose-950/60 transition hover:scale-105 active:scale-95"
+              className="grid size-15 sm:size-16 place-items-center rounded-full bg-[#e8294c] hover:bg-[#ff2d55] text-white shadow-xl transition hover:scale-105 active:scale-95"
             >
               <PhoneOff className="size-6 sm:size-7" />
             </button>

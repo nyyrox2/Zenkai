@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { Search, X } from 'lucide-react'
+import { ChevronDown, Search, X } from 'lucide-react'
 import { BookGrid } from '../components/BookGrid'
 import { ErrorState } from '../components/ErrorState'
 import { Meteors } from '../components/Meteors'
@@ -152,7 +152,7 @@ export default function MoviesBrowsePage() {
                     <option key={y} value={y}>{y}</option>
                   ))}
                 </select>
-                <span aria-hidden className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-xs text-muted">▾</span>
+                <ChevronDown aria-hidden className="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2 text-muted" />
               </label>
             </div>
           </>
@@ -166,7 +166,7 @@ export default function MoviesBrowsePage() {
           )}
           {!loading && items.length > 0 && page < pages && (
             <div className="mt-10 flex justify-center">
-              <button type="button" onClick={loadMore} disabled={more} className="rounded-full border border-border bg-card/70 px-8 py-3 text-sm font-semibold transition hover:bg-foreground hover:text-background active:scale-95 disabled:opacity-60">
+              <button type="button" onClick={loadMore} disabled={more} className="rounded-full border border-border bg-card/70 px-8 py-2.5 text-sm font-semibold transition hover:bg-foreground hover:text-background active:scale-95 disabled:opacity-60">
                 {more ? 'Loading…' : 'Load more'}
               </button>
             </div>

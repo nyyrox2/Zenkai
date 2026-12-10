@@ -203,11 +203,11 @@
   color-scheme: dark;
 }
 
-/* Anime, Manga and Novels share one theme: black & white with the crimson accent. Only Movies is pure monochrome. */
+/* Anime, Manga and Novels share one theme: black & white with the crimson accent. Movies and profile share the same palette. */
 
 /* Movies: plain black & white. Pure black in dark, pure white in light, ink / paper accent. */
-:root[data-section="movies"] { --background: #ffffff; --card: #fafafa; --card-2: #efefef; --accent: #0b0b0e; --accent-fg: #ffffff; --glow: transparent; --glass: rgba(255, 255, 255, 0.78); }
-.dark[data-section="movies"] { --background: #000000; --card: #0a0a0a; --card-2: #151515; --accent: #f5f5f7; --accent-fg: #0b0b0e; --glow: transparent; --glass: rgba(0, 0, 0, 0.7); }
+:root[data-section="movies"] { --background: #ffffff; --card: #fafafa; --card-2: #efefef; --accent: #dc143c; --accent-fg: #ffffff; --glow: transparent; --glass: rgba(255, 255, 255, 0.78); }
+.dark[data-section="movies"] { --background: #000000; --card: #0a0a0a; --card-2: #151515; --accent: #e8294c; --accent-fg: #ffffff; --glow: transparent; --glass: rgba(0, 0, 0, 0.7); }
 
 @theme inline {
   --color-background: var(--background);
@@ -480,8 +480,8 @@ section[id] {
 @media (prefers-reduced-motion: reduce) { .zk-bob, .zk-act, .zk-spk { animation: none !important; } }
 
 /* ---------- Profile & settings: plain black and white (set on <html> only while /profile is open) ---------- */
-:root[data-zk-mono] { --background: #ffffff; --card: #fafafa; --card-2: #efefef; --border: rgba(0, 0, 0, 0.12); --accent: #0b0b0e; --accent-fg: #ffffff; --glow: rgba(0, 0, 0, 0.04); --glass: rgba(255, 255, 255, 0.78); }
-.dark[data-zk-mono] { --background: #000000; --card: #0a0a0a; --card-2: #151515; --border: rgba(255, 255, 255, 0.12); --accent: #f5f5f7; --accent-fg: #0b0b0e; --glow: rgba(255, 255, 255, 0.05); --glass: rgba(0, 0, 0, 0.7); }
+:root[data-zk-mono] { --background: #ffffff; --card: #fafafa; --card-2: #efefef; --border: rgba(0, 0, 0, 0.12); --accent: #dc143c; --accent-fg: #ffffff; --glow: transparent; --glass: rgba(255, 255, 255, 0.78); }
+.dark[data-zk-mono] { --background: #000000; --card: #0a0a0a; --card-2: #151515; --border: rgba(255, 255, 255, 0.12); --accent: #e8294c; --accent-fg: #ffffff; --glow: transparent; --glass: rgba(0, 0, 0, 0.7); }
 
 @keyframes zk-spin { to { transform: rotate(360deg); } }
 .zk-spin { animation: zk-spin 7s linear infinite; }
@@ -612,17 +612,11 @@ html[data-drawer] .animate-pulse {
 @keyframes voltage-arc-flicker {
   0%, 18%, 22%, 25%, 53%, 57%, 100% {
     color: #ffffff;
-    text-shadow: 
-      0 0 2px #ffffff,
-      0 0 6px #00f0ff,
-      0 0 12px rgba(0, 240, 255, 0.7);
+    
   }
   19%, 24%, 55% {
     color: #e0e7ff;
-    text-shadow: 
-      0 0 1px #ffffff,
-      0 0 4px #818cf8,
-      0 0 8px rgba(99, 102, 241, 0.6);
+    
   }
 }
 .effect-electric {
@@ -659,24 +653,15 @@ html[data-drawer] .animate-pulse {
 @keyframes inferno-combustion-flicker {
   0% {
     color: #ffffff;
-    text-shadow: 
-      0 -1px 2px #ffffff,
-      0 -3px 6px #f59e0b,
-      0 -6px 12px rgba(239, 68, 68, 0.7);
+    
   }
   50% {
     color: #fffbeb;
-    text-shadow: 
-      0 -2px 3px #ffffff,
-      1px -4px 8px #fbbf24,
-      -1px -8px 14px rgba(249, 115, 22, 0.8);
+    
   }
   100% {
     color: #fef3c7;
-    text-shadow: 
-      0 -1px 2px #ffffff,
-      -1px -3px 6px #f59e0b,
-      1px -7px 12px rgba(234, 88, 12, 0.75);
+    
   }
 }
 .effect-inferno {
@@ -688,16 +673,10 @@ html[data-drawer] .animate-pulse {
 /* 5. Astral Monarch Domain (Solo Leveling Sovereign Dark-Matter Plasma) */
 @keyframes astral-monarch-surge {
   0%, 100% {
-    text-shadow: 
-      0 0 2px #ffffff,
-      0 0 6px #00f0ff,
-      0 0 12px rgba(168, 85, 247, 0.65);
+    
   }
   50% {
-    text-shadow: 
-      0 0 3px #ffffff,
-      0 0 8px #38bdf8,
-      0 0 16px rgba(192, 132, 252, 0.8);
+    
   }
 }
 .effect-pulse {
@@ -759,16 +738,10 @@ html[data-drawer] .animate-pulse {
 /* 8. Tokyo Cyberpunk 2077 Neon (Dual-Gas Discharge Glass Tube) */
 @keyframes tokyo-neon-discharge {
   0%, 100% {
-    text-shadow: 
-      0 0 2px #ffffff,
-      0 0 5px #ff007f,
-      0 0 10px rgba(255, 0, 127, 0.7);
+    
   }
   48%, 52% {
-    text-shadow: 
-      0 0 2px #ffffff,
-      0 0 6px #fb7185,
-      0 0 12px rgba(244, 63, 94, 0.8);
+    
   }
 }
 .effect-tokyo-neon {
@@ -943,7 +916,7 @@ html[data-drawer] .animate-pulse {
 
 /* Free shaders: padded so glows never clip, gradients drift via background-position */
 @keyframes zk-drift { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
-@keyframes zk-halo { 0%,100% { text-shadow: 0 0 6px rgba(199,210,254,.55), 0 0 14px rgba(129,140,248,.35); } 50% { text-shadow: 0 0 8px rgba(224,231,255,.8), 0 0 20px rgba(129,140,248,.5); } }
+@keyframes zk-halo { 0%,100% {  } 50% {  } }
 .effect-aurora, .effect-sunset, .effect-frost, .effect-blossom {
   display: inline-block; font-weight: 900; padding: .08em .12em; margin: -.08em -.12em;
   -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
@@ -974,7 +947,7 @@ html[data-drawer] .animate-pulse {
 @keyframes zk-fall2 { from { background-position: 0 0; } to { background-position: -18px 50px; } }
 @keyframes zk-fog { from { background-position: 0 0, 40px 0; } to { background-position: 200px 0, -160px 0; } }
 @keyframes zk-twinkle { 0%,100% { opacity: .25; } 50% { opacity: 1; } }
-@keyframes zk-corona { 0%,100% { text-shadow: 0 0 5px rgba(251,191,36,.85), 0 0 14px rgba(249,115,22,.5); } 50% { text-shadow: 0 0 8px rgba(253,224,71,.95), 0 0 22px rgba(249,115,22,.7); } }
+@keyframes zk-corona { 0%,100% {  } 50% {  } }
 
 .effect-blossomstorm {
   background-image: linear-gradient(100deg, #ffe4ef, #ffb7d1, #ff8fb8, #ffd1e3, #ffe4ef); background-size: 300% 100%;
@@ -1000,7 +973,7 @@ html[data-drawer] .animate-pulse {
   background-size: 72px 50px; animation: zk-fall2 9s linear infinite; opacity: .85;
 }
 
-.effect-mistveil { display: inline-block; position: relative; isolation: isolate; font-weight: 900; padding: .08em .12em; margin: -.08em -.12em; color: #e8edf5; text-shadow: 0 0 10px rgba(203,213,225,.55); }
+.effect-mistveil { display: inline-block; position: relative; isolation: isolate; font-weight: 900; padding: .08em .12em; margin: -.08em -.12em; color: #e8edf5;  }
 .effect-mistveil::before, .effect-mistveil::after { inset: -.5em -.7em; filter: blur(4px); -webkit-mask-image: radial-gradient(ellipse closest-side at 50% 50%, #000 35%, transparent 100%); mask-image: radial-gradient(ellipse closest-side at 50% 50%, #000 35%, transparent 100%); }
 .effect-mistveil::before { z-index: -1; background-image: radial-gradient(ellipse 70px 42% at 30% 50%, rgba(203,213,225,.6), transparent 100%), radial-gradient(ellipse 90px 44% at 75% 50%, rgba(148,163,184,.55), transparent 100%); background-size: 160px 100%, 220px 100%; background-repeat: repeat-x; animation: zk-fog 14s linear infinite; }
 .effect-mistveil::after { background-image: radial-gradient(ellipse 80px 38% at 55% 50%, rgba(241,245,249,.35), transparent 100%); background-size: 170px 100%; background-repeat: repeat-x; animation: zk-fog 22s linear infinite reverse; mix-blend-mode: screen; }
@@ -1016,3 +989,7 @@ html[data-drawer] .animate-pulse {
 @media (prefers-reduced-motion: reduce) { .effect-prism, .effect-cyberwave, .effect-blossomstorm, .effect-blossomstorm::before, .effect-blossomstorm::after, .effect-mistveil::before, .effect-mistveil::after, .effect-eclipse, .effect-starfall, .effect-starfall::after { animation: none; } }
 
 .effect-blossomstorm, .effect-mistveil, .effect-starfall { overflow: visible !important; text-overflow: clip !important; }
+
+/* ---------- Chat composer: placeholder + inline emojis ---------- */
+.zk-input:empty::before { content: attr(data-ph); color: var(--muted); pointer-events: none; }
+.zk-emo { display: inline-block; width: 1.5rem; height: 1.5rem; margin: 0 1px; vertical-align: middle; border-radius: 0.4rem; user-select: all; }

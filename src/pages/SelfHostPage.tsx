@@ -286,7 +286,7 @@ export default function SelfHostPage() {
       <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between px-5 pt-5 sm:px-8 sm:pt-7">
         <div className="flex items-center gap-4">
           <Logo size={38} to="/" />
-          <Link to="/" className="hidden items-center gap-1.5 rounded-full border border-border bg-card/60 px-3.5 py-1.5 text-sm font-semibold backdrop-blur transition hover:bg-foreground hover:text-background sm:inline-flex">
+          <Link to="/" className="hidden items-center gap-1.5 rounded-full border border-border  px-3.5 py-1.5 text-sm font-semibold backdrop-blur transition hover:bg-foreground hover:text-background sm:inline-flex">
             <ArrowLeft className="size-4" />
             Back
           </Link>
@@ -323,7 +323,7 @@ export default function SelfHostPage() {
               Get started
               <ChevronDown className="size-5" />
             </a>
-            <a href={WEB_REPO_URL} target="_blank" rel="noopener noreferrer" className="inline-flex h-14 items-center gap-2 rounded-full border border-border bg-card/60 px-7 text-base font-semibold backdrop-blur transition hover:bg-foreground hover:text-background active:scale-95">
+            <a href={WEB_REPO_URL} target="_blank" rel="noopener noreferrer" className="inline-flex h-14 items-center gap-2 rounded-full border border-border  px-7 text-base font-semibold backdrop-blur transition hover:bg-foreground hover:text-background active:scale-95">
               <GithubIcon className="size-5" />
               View the source
             </a>
@@ -337,7 +337,7 @@ export default function SelfHostPage() {
             <div className="grid gap-4 md:grid-cols-3">
               {WHY.map(({ icon: Icon, title, text }) => (
                 <div key={title} className="rounded-3xl border border-border bg-card/60 p-6 backdrop-blur sm:p-7">
-                  <span className="grid size-11 place-items-center rounded-2xl bg-accent text-accent-fg shadow-lg shadow-accent/30">
+                  <span className="grid size-11 place-items-center rounded-2xl bg-accent text-accent-fg">
                     <Icon className="size-5" />
                   </span>
                   <h3 className="mt-5 font-display text-xl font-bold">{title}</h3>

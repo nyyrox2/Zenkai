@@ -1,7 +1,7 @@
 import { Img } from './Img'
 import { memo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Star } from 'lucide-react'
+import { ArrowRight, Star } from 'lucide-react'
 import { cn } from '../lib/utils'
 
 export interface BookCardItem {
@@ -91,7 +91,7 @@ export const BookCard = memo(function BookCard({
           )}
 
           {rank !== undefined && (
-            <span className="absolute bottom-1 left-2.5 font-display text-5xl font-black leading-none text-white/95 drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]">
+            <span className="absolute bottom-1 left-2.5 font-display text-5xl font-black leading-none text-white/95">
               {rank}
             </span>
           )}
@@ -104,7 +104,7 @@ export const BookCard = memo(function BookCard({
                 </span>
               ))}
             </div>
-            <span className="mt-2 text-xs font-semibold text-white">{item.cta ?? 'Start reading →'}</span>
+            <span className="mt-2 text-xs font-semibold text-white">{item.cta ?? 'Start reading'} <ArrowRight className="inline size-3 -translate-y-px" /></span>
           </div>
         </div>
 

@@ -85,7 +85,7 @@ export default function ExtensionPage() {
           {/* Live status banner */}
           <div className="mx-auto mt-8 max-w-lg">
             {companion.apkConnected ? (
-              <div className="flex items-center gap-3 rounded-2xl border border-emerald-500/25 bg-emerald-500/10 p-4 text-left shadow-lg shadow-emerald-950/20">
+              <div className="flex items-center gap-3 rounded-2xl border border-emerald-500/25 bg-emerald-500/10 p-4 text-left shadow-lg">
                 <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-emerald-500/20 text-emerald-400">
                   <CheckCircle2 className="size-6" />
                 </div>
@@ -103,7 +103,7 @@ export default function ExtensionPage() {
                 </div>
               </div>
             ) : companion.installed ? (
-              <div className="flex items-center gap-3 rounded-2xl border border-emerald-500/25 bg-emerald-500/10 p-4 text-left shadow-lg shadow-emerald-950/20">
+              <div className="flex items-center gap-3 rounded-2xl border border-emerald-500/25 bg-emerald-500/10 p-4 text-left shadow-lg">
                 <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-emerald-500/20 text-emerald-400">
                   <CheckCircle2 className="size-6" />
                 </div>
@@ -134,7 +134,7 @@ export default function ExtensionPage() {
             <a
               href={HELPER_APK_DOWNLOAD_URL}
               download="ZenkaiHelper.apk"
-              className="inline-flex items-center gap-2.5 rounded-full bg-accent px-7 py-3.5 text-sm font-bold text-accent-fg shadow-xl shadow-accent/25 transition hover:brightness-110 active:scale-95"
+              className="inline-flex items-center gap-2.5 rounded-full bg-accent px-7 py-3.5 text-sm font-bold text-accent-fg transition hover:brightness-110 active:scale-95"
             >
               <Smartphone className="size-4" /> Download Helper APK
             </a>
@@ -273,7 +273,7 @@ export default function ExtensionPage() {
                 {copied ? <Check className="size-3.5 text-emerald-400" /> : <Copy className="size-3.5" />}
                 Copy chrome://extensions
               </button>
-              <Link to="/extension/how-to" className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card/60 px-4 py-2 text-xs font-semibold text-muted transition hover:text-foreground">
+              <Link to="/extension/how-to" className="inline-flex items-center gap-1.5 rounded-full border border-border  px-3.5 py-1.5 text-xs font-semibold text-muted transition hover:text-foreground">
                 <CircleHelp className="size-3.5" /> Guide
               </Link>
             </div>

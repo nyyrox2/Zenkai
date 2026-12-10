@@ -119,7 +119,7 @@ export default function PublicProfilePage() {
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             <Link
               to="/community"
-              className="inline-flex h-10 items-center gap-2 rounded-full bg-accent px-5 text-sm font-bold text-accent-fg shadow-lg shadow-accent/25 transition hover:brightness-110 active:scale-95"
+              className="inline-flex h-10 items-center gap-2 rounded-full bg-accent px-5 text-sm font-bold text-accent-fg transition hover:brightness-110 active:scale-95"
             >
               <MessageSquare className="size-4" />
               <span>Community Lounge</span>

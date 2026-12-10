@@ -225,7 +225,7 @@ export function ChooseUsernameModal() {
             <button
               type="submit"
               disabled={!isValid || saving}
-              className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-accent font-display text-sm font-bold text-accent-fg shadow-lg shadow-accent/25 transition hover:brightness-110 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none"
+              className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-accent font-display text-sm font-bold text-accent-fg transition hover:brightness-110 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none"
             >
               {saving ? (
                 <>

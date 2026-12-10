@@ -213,7 +213,7 @@ export default function DocsPage() {
                   className={cn(
                     'rounded-xl border py-2 text-xs font-bold transition',
                     embedAudio === 'sub'
-                      ? 'border-rose-500 bg-rose-600 text-white shadow-lg shadow-rose-600/30'
+                      ? 'border-rose-500 bg-rose-600 text-white shadow-lg'
                       : 'border-border bg-foreground/5 text-muted hover:bg-foreground/10 hover:text-foreground'
                   )}
                 >
@@ -225,7 +225,7 @@ export default function DocsPage() {
                   className={cn(
                     'rounded-xl border py-2 text-xs font-bold transition',
                     embedAudio === 'dub'
-                      ? 'border-rose-500 bg-rose-600 text-white shadow-lg shadow-rose-600/30'
+                      ? 'border-rose-500 bg-rose-600 text-white shadow-lg'
                       : 'border-border bg-foreground/5 text-muted hover:bg-foreground/10 hover:text-foreground'
                   )}
                 >
@@ -276,7 +276,7 @@ export default function DocsPage() {
             <div className="mt-6 overflow-hidden rounded-2xl border border-border bg-black shadow-2xl">
               <div className="flex items-center justify-between border-b border-border bg-foreground/5 px-4 py-2 text-xs text-muted">
                 <span className="font-semibold">Live Zenkai Player Preview</span>
-                <span className="text-[11px] text-emerald-600 dark:text-emerald-400">● Active</span>
+                <span className="text-[11px] text-emerald-600 dark:text-emerald-400"><span className="mr-1 inline-block size-1.5 rounded-full bg-accent align-middle" />Active</span>
               </div>
               <div className="relative aspect-video w-full">
                 <iframe

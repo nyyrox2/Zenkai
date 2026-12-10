@@ -12,8 +12,8 @@ const ctl = 'grid size-10 shrink-0 place-items-center rounded-full border border
 /** Non-canon labels (canon episodes carry none). Shared with the player. */
 export const KIND: Record<EpKind, { label: string; cls: string }> = {
   filler: { label: 'Filler', cls: 'border-amber-400/50 bg-amber-400/10 text-amber-300' },
-  mixed: { label: 'Mixed', cls: 'border-sky-400/50 bg-sky-400/10 text-sky-300' },
-  recap: { label: 'Recap', cls: 'border-violet-400/50 bg-violet-400/10 text-violet-300' },
+  mixed: { label: 'Mixed', cls: 'border-accent/50 bg-accent/10 text-accent' },
+  recap: { label: 'Recap', cls: 'border-accent/50 bg-accent/10 text-accent' },
 }
 
 const fmtAir = (d: string | null) => (d ? new Date(d + 'T00:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : null)

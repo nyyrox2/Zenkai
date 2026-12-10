@@ -40,9 +40,8 @@ export function FreePlanNotice() {
       className="relative mx-auto mb-5 w-full max-w-3xl animate-card-in overflow-hidden rounded-3xl border border-border bg-glass p-3.5 shadow-xl shadow-black/10 backdrop-blur-xl sm:mb-9 sm:p-5"
       style={{ animationDelay: '150ms' }}
     >
-      <span aria-hidden className="pointer-events-none absolute -left-10 -top-12 size-40 rounded-full bg-accent/25 blur-3xl" />
       <div className="relative flex items-start gap-3.5 sm:gap-4">
-        <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-accent text-accent-fg shadow-lg shadow-accent/30">
+        <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-accent text-accent-fg">
           <Server className="size-5" />
         </span>
         <div className="min-w-0 flex-1 pr-6 sm:pr-0">

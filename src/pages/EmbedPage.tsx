@@ -9,7 +9,7 @@ import { opaqueOrigin, popupsBlocked, sameOriginParent } from '../lib/embedGuard
 import { cn } from '../lib/utils'
 import { serverById } from '../lib/servers'
 
-const pill = 'rounded-full border px-4 py-2 text-xs sm:text-sm font-semibold transition active:scale-95'
+const pill = 'rounded-full border px-3.5 py-1.5 text-xs sm:text-sm font-semibold transition active:scale-95'
 
 const BASE_SERVER_NAMES: Record<string, string> = {
   megaplay: 'Server 1 (MegaPlay)',

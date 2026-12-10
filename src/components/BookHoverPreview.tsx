@@ -124,7 +124,7 @@ export function BookHoverPreview({ item, anchorRect, onClose, onKeepOpen }: Book
 
           {/* Clean Manga Title Badge inside image banner */}
           <div className="absolute bottom-3 left-4 right-4 z-10 pointer-events-none">
-            <span className="font-display font-black text-white text-[16px] leading-tight drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)] line-clamp-1">
+            <span className="font-display font-black text-white text-[16px] leading-tight line-clamp-1">
               {item.title}
             </span>
           </div>
