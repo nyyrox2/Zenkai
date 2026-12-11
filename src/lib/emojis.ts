@@ -9,11 +9,55 @@ export const emojiUrl = (kind: string, id: string) =>
 
 export type MemeEmote = { id: string; name: string }
 let memes: Promise<MemeEmote[]> | null = null
-/** 7TV global emote set (animated meme emotes), fetched once per visit. */
+const searchCache = new Map<string, MemeEmote[]>()
+
+/** 7TV global + popular anime/meme emotes, matching the APK's 7TV repository. */
+export async function searchMemes(query: string, limit = 60): Promise<MemeEmote[]> {
+  const clean = query.trim().toLowerCase()
+  const key = `${clean}:${limit}`
+  const hit = searchCache.get(key)
+  if (hit) return hit
+
+  const safeQ = clean.replace(/["\\]/g, ' ')
+  const gql = `query { emotes(query: "${safeQ}", limit: ${limit}, page: 1, sort: { value: "popularity", order: DESCENDING }) { items { id name } } }`
+  const r = await fetch('https://7tv.io/v3/gql', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ query: gql }),
+  })
+  if (!r.ok) throw new Error(String(r.status))
+  const j = (await r.json()) as { data?: { emotes?: { items?: { id: string; name: string }[] } } }
+  const items = (j.data?.emotes?.items ?? []).filter((e) => e.id && e.name).map((e) => ({ id: e.id, name: e.name }))
+  searchCache.set(key, items)
+  return items
+}
+
+/** Initial 7TV meme set (anime + global emotes), fetched once per visit. */
 export function loadMemes(): Promise<MemeEmote[]> {
-  memes ??= fetch('https://7tv.io/v3/emote-sets/global')
-    .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-    .then((j: { emotes?: { id: string; name: string }[] }) => (j.emotes ?? []).map((e) => ({ id: e.id, name: e.name })))
-    .catch((e) => { memes = null; throw e })
+  memes ??= Promise.allSettled([
+    searchMemes('anime', 48),
+    fetch('https://7tv.io/v3/emote-sets/global').then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status))))),
+  ])
+    .then(([animeRes, globalRes]) => {
+      const anime = animeRes.status === 'fulfilled' ? animeRes.value : []
+      const global =
+        globalRes.status === 'fulfilled'
+          ? ((globalRes.value as { emotes?: { id: string; name: string }[] }).emotes ?? []).map((e) => ({ id: e.id, name: e.name }))
+          : []
+      const seen = new Set<string>()
+      const merged: MemeEmote[] = []
+      for (const e of [...anime, ...global]) {
+        if (!seen.has(e.id)) {
+          seen.add(e.id)
+          merged.push(e)
+        }
+      }
+      if (merged.length === 0) throw new Error('empty')
+      return merged
+    })
+    .catch((e) => {
+      memes = null
+      throw e
+    })
   return memes
 }

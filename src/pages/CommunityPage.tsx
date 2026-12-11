@@ -548,6 +548,8 @@ export default function CommunityPage() {
   const [nameOpen, setNameOpen] = useState(false)
   const [unseen, setUnseen] = useState(0)
   const [atBottom, setAtBottom] = useState(true)
+  const [isScrolling, setIsScrolling] = useState(false)
+  const scrollIdleRef = useRef<number | null>(null)
 
   const scrollRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<ChatInputHandle>(null)
@@ -594,6 +596,9 @@ export default function CommunityPage() {
   const onScroll = () => {
     const el = scrollRef.current
     if (!el) return
+    if (!isScrolling) setIsScrolling(true)
+    if (scrollIdleRef.current != null) window.clearTimeout(scrollIdleRef.current)
+    scrollIdleRef.current = window.setTimeout(() => setIsScrolling(false), 160)
     const near = el.scrollHeight - el.scrollTop - el.clientHeight < 80
     stick.current = near
     setAtBottom(near)
@@ -889,7 +894,16 @@ export default function CommunityPage() {
 
               {/* messages */}
               <div className="relative min-h-0 flex-1">
-                <div ref={scrollRef} onScroll={onScroll} className="absolute inset-0 overflow-y-auto overscroll-contain px-2.5 py-4 sm:px-5" style={{ overflowAnchor: 'auto' }}>
+                <div
+                  ref={scrollRef}
+                  onScroll={onScroll}
+                  data-scrolling={isScrolling ? 'true' : 'false'}
+                  className={cn(
+                    'absolute inset-0 overflow-y-auto overscroll-contain px-2.5 py-4 sm:px-5',
+                    isScrolling && '[&_*]:!animate-none [&_*]:!transition-none',
+                  )}
+                  style={{ overflowAnchor: 'auto' }}
+                >
                   {loading ? (
                     <div className="space-y-4" aria-label="Loading messages">
                       {[0, 1, 2, 3].map((i) => (

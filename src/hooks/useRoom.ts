@@ -3,6 +3,9 @@ import { supabase, type CommunityPost, type ReactionMap } from '../lib/supabase'
 
 const DEFAULT_CHAT_WS_URL = 'wss://zenkai-chat-worker.alammahfooz9276.workers.dev'
 
+const PROFILE_CACHE_TTL_MS = 10 * 60_000
+const hydratedProfileCache = new Map<string, { at: number; p: RoomProfileMeta }>()
+
 export interface RoomUser {
   id: string
   username?: string | null
@@ -314,6 +317,62 @@ export function useRoom(channelSlug: string, channelId: string, myUid: string | 
       wsRef.current = null
     }
   }, [channelSlug, channelId, myUid])
+
+  // Batch-hydrate profile badges/frames/levels once per 10 min for offline or legacy-seeded senders
+  useEffect(() => {
+    const now = Date.now()
+    const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+    const missing = [...new Set(messages.map((m) => m.user_id).filter((id): id is string => Boolean(id && uuidRe.test(id))))]
+      .filter((id) => {
+        const cached = hydratedProfileCache.get(id)
+        return !cached || now - cached.at > PROFILE_CACHE_TTL_MS
+      })
+    if (missing.length === 0) return
+
+    let cancelled = false
+    const placeholderNow = Date.now()
+    missing.forEach((id) => {
+      if (!hydratedProfileCache.has(id)) {
+        hydratedProfileCache.set(id, { at: placeholderNow, p: roomProfiles[id] || { name: 'Otaku' } })
+      }
+    })
+
+    void (async () => {
+      try {
+        const updates: Record<string, RoomProfileMeta> = {}
+        for (let i = 0; i < missing.length; i += 50) {
+          const chunk = missing.slice(i, i + 50)
+          const { data } = await supabase
+            .from('profiles')
+            .select('id, username, display_name, avatar_url, frame, equipped_frame, name_color, equipped_text_effect, level, is_verified')
+            .in('id', chunk)
+          for (const r of (data || []) as Array<Record<string, any>>) {
+            const meta: RoomProfileMeta = {
+              name: r.display_name || r.username || 'Otaku',
+              handle: r.username || undefined,
+              avatar: r.avatar_url || null,
+              frame: r.frame || r.equipped_frame || null,
+              nameColor: r.name_color && r.name_color !== 'default' ? r.name_color : null,
+              textEffect: r.equipped_text_effect || 'none',
+              level: Number(r.level) || 1,
+              isVerified: Boolean(r.is_verified),
+            }
+            updates[r.id] = meta
+            hydratedProfileCache.set(r.id, { at: Date.now(), p: meta })
+          }
+        }
+        if (!cancelled && Object.keys(updates).length > 0) {
+          setRoomProfiles((prev) => ({ ...prev, ...updates }))
+        }
+      } catch {
+        // ignore transient network errors
+      }
+    })()
+
+    return () => {
+      cancelled = true
+    }
+  }, [messages])
 
   const sendRaw = useCallback((payload: Record<string, unknown>) => {
     const ws = wsRef.current
