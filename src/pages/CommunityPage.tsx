@@ -14,7 +14,8 @@ import type { AniMedia } from '../types/anime'
 import { cn, pickTitle } from '../lib/utils'
 import { awardMessageXp } from '../lib/ascension/ascensionStore'
 import { Leaderboard } from '../components/Leaderboard'
-import { createCommunityPost, deleteCommunityPost, getCommunityPosts, getCommunityReactions, likeCommunityPost, supabase, toggleCommunityReaction, updateCommunityPost, type CommunityPost, type ReactionMap } from '../lib/supabase'
+import { type CommunityPost } from '../lib/supabase'
+import { useRoom, type RoomUser } from '../hooks/useRoom'
 import { MediaBlock, parseContent, previewOf } from '../components/ChatMedia'
 import { ChatInput, type ChatInputHandle } from '../components/ChatInput'
 import { EmojiImg } from '../components/EmojiImg'
@@ -83,7 +84,6 @@ const NAMES = ['Goku_SSJ', 'Luffy_StrawHat', 'Tanjiro_Hashira', 'Gojo_Limitless'
 const randomName = () => NAMES[Math.floor(Math.random() * NAMES.length)]
 const EMOJIS = ['🔥', '❤️', '✨', '🍿', '😂', '😭', '💯', '👑', '🫡']
 const MAX_LEN = 600
-const POLL_MS = 4000
 
 const LINKS = [
   { name: 'Discord', note: 'Voice chats and events', href: DISCORD_URL, brand: '#5865F2', icon: <DiscordIcon className="size-5" /> },
@@ -112,8 +112,6 @@ function dayLabel(iso: string) {
 }
 
 const isTemp = (id: string) => id.startsWith('temp-')
-const byTime = (a: CommunityPost, b: CommunityPost) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
-const signature = (list: CommunityPost[]) => list.map((m) => `${m.id}:${m.likes}:${m.edited ? 1 : 0}:${m.content.length}`).join('|')
 
 function readJson<T>(key: string, fallback: T): T {
   try {
@@ -163,63 +161,6 @@ function splitAuthor(raw: string): { name: string; handle?: string } {
 }
 
 type ChatProfile = { name: string; handle?: string; avatar: string | null; frame: string | null; effect: string; font: string; color: string | null; level: number; verified: boolean }
-
-const PROFILE_COLS = 'id, username, display_name, avatar_url, frame, equipped_frame, name_color, equipped_text_effect, level, is_verified'
-let fontColumn = true
-
-async function fetchChatProfiles(ids: string[]): Promise<Record<string, ChatProfile>> {
-  const out: Record<string, ChatProfile> = {}
-  for (let i = 0; i < ids.length; i += 50) {
-    const chunk = ids.slice(i, i + 50)
-    const q = (cols: string) => supabase.from('profiles').select(cols as any).in('id', chunk) as unknown as PromiseLike<{ data: any[] | null; error: unknown }>
-    let res = await q(fontColumn ? `${PROFILE_COLS}, equipped_font_style` : PROFILE_COLS)
-    if (res.error && fontColumn && /equipped_font_style|42703/.test(JSON.stringify(res.error))) {
-      fontColumn = false // that column isn't in this database: carry on without fonts
-      res = await q(PROFILE_COLS)
-    }
-    for (const r of res.data || []) {
-      out[r.id] = {
-        name: r.display_name || r.username || 'Otaku',
-        handle: r.username || undefined,
-        avatar: r.avatar_url || null,
-        frame: r.frame || r.equipped_frame || null,
-        effect: r.equipped_text_effect || 'none',
-        font: r.equipped_font_style || 'default',
-        color: r.name_color && r.name_color !== 'default' ? r.name_color : null,
-        level: Number(r.level) || 1,
-        verified: Boolean(r.is_verified),
-      }
-    }
-  }
-  return out
-}
-
-// ponytail: module-level cache survives page navigation (in-memory only); upgrade to sessionStorage/SWR if needed
-const CHAT_PROFILE_TTL = 5 * 60_000
-const chatProfileCache = new Map<string, { at: number; p: ChatProfile | null }>()
-
-/** Current name, picture and name style of everyone in the room; each profile is fetched once per TTL, new faces in one batch. */
-function useChatProfiles(messages: CommunityPost[]) {
-  const [, bump] = useState(0)
-  useEffect(() => {
-    const now = Date.now()
-    const ids = [...new Set(messages.map((m) => m.user_id).filter((x): x is string => !!x))].filter((id) => {
-      const c = chatProfileCache.get(id)
-      return !c || now - c.at > CHAT_PROFILE_TTL
-    })
-    if (!ids.length) return
-    ids.forEach((id) => chatProfileCache.set(id, { at: now, p: chatProfileCache.get(id)?.p ?? null })) // mark in-flight
-    void fetchChatProfiles(ids)
-      .then((got) => {
-        ids.forEach((id) => chatProfileCache.set(id, { at: Date.now(), p: got[id] ?? chatProfileCache.get(id)?.p ?? null }))
-        bump((n) => n + 1)
-      })
-      .catch(() => ids.forEach((id) => chatProfileCache.delete(id)))
-  }, [messages])
-  const map: Record<string, ChatProfile> = {}
-  chatProfileCache.forEach((c, id) => { if (c.p) map[id] = c.p })
-  return map
-}
 
 /** A member's name in their equipped effect, font and colour. */
 function FancyName({ name, effect, font, color, className }: { name: string; effect?: string | null; font?: string | null; color?: string | null; className?: string }) {
@@ -558,19 +499,33 @@ export default function CommunityPage() {
   const myColor = profile?.nameColor || asc.equippedNameColor
 
   const [channelId, setChannelId] = useState<ChannelId>('General')
-  const [messages, setMessages] = useState<CommunityPost[]>([])
-  const [loading, setLoading] = useState(true)
+  const channel = CHANNELS.find((c) => c.id === channelId) ?? CHANNELS[0]
+  const {
+    messages,
+    reacts,
+    online,
+    typers,
+    roomProfiles,
+    loading,
+    connected,
+    sendMessage,
+    editMessage,
+    deleteMessage,
+    toggleReaction,
+    onType,
+    stopTyping,
+  } = useRoom(channel.label, channelId, user?.id ?? null)
+
   const [text, setText] = useState('')
   const [sending, setSending] = useState(false)
 
-  const [sentCounter, setSentCounter] = useState(0)
   const mySentIds = useMemo(() => {
     try {
       return new Set<string>(JSON.parse(localStorage.getItem('zk_my_sent_msgs') || '[]'))
     } catch {
       return new Set<string>()
     }
-  }, [sentCounter])
+  }, [])
 
   const [liked, setLiked] = useState<Record<string, true>>(() => readJson('zk_liked_msgs', {}))
   const [burst, setBurst] = useState<string | null>(null)
@@ -578,8 +533,6 @@ export default function CommunityPage() {
   const [editId, setEditId] = useState<string | null>(null)
   const [editText, setEditText] = useState('')
   const [savingEdit, setSavingEdit] = useState(false)
-  const [reacts, setReacts] = useState<ReactionMap>({})
-  const reactBusy = useRef(0)
   const [menuId, setMenuId] = useState<string | null>(null)
   const [replyTo, setReplyTo] = useState<CommunityPost | null>(null)
   const [flash, setFlash] = useState<string | null>(null)
@@ -601,13 +554,26 @@ export default function CommunityPage() {
   const [pickerOpen, setPickerOpen] = useState(false)
   const stick = useRef(true)
   const fresh = useRef<Set<string>>(new Set())
-  const firstLoad = useRef(true)
+  const prevLenRef = useRef(0)
   const timers = useRef<number[]>([])
-  const latest = useRef<CommunityPost[]>([])
-  latest.current = messages
 
-  const channel = CHANNELS.find((c) => c.id === channelId) ?? CHANNELS[0]
-  const chatProfiles = useChatProfiles(messages)
+  const chatProfiles = useMemo(() => {
+    const out: Record<string, ChatProfile> = {}
+    for (const [uid, p] of Object.entries(roomProfiles)) {
+      out[uid] = {
+        name: p.name,
+        handle: p.handle,
+        avatar: p.avatar ?? null,
+        frame: p.frame ?? null,
+        effect: p.textEffect ?? 'none',
+        font: 'default',
+        color: p.nameColor ?? null,
+        level: p.level ?? 1,
+        verified: Boolean(p.isVerified),
+      }
+    }
+    return out
+  }, [roomProfiles])
   const nameOf = (m: CommunityPost) => (m.user_id && chatProfiles[m.user_id]?.name) || splitAuthor(m.username || 'Otaku').name
   const byId = useMemo(() => new Map(messages.map((m) => [m.id, m])), [messages])
 
@@ -634,54 +600,26 @@ export default function CommunityPage() {
     if (near) setUnseen(0)
   }
 
-  /* load + poll (pauses while the tab is hidden) */
+  /* reset scroll/unseen on channel switch */
   useEffect(() => {
     document.title = 'Community — Zenkai'
-    let alive = true
-    firstLoad.current = true
     fresh.current = new Set()
+    prevLenRef.current = 0
     stick.current = true
-    setLoading(true)
-    setMessages([])
-    setReacts({})
     setReplyTo(null)
     setUnseen(0)
-
-    const pull = async () => {
-      const [posts, rx] = await Promise.all([getCommunityPosts(channelId), getCommunityReactions(channelId)])
-      const data = [...posts].sort(byTime)
-      if (!alive) return
-      if (rx && reactBusy.current === 0) setReacts(rx)
-      const settled = latest.current.filter((m) => !isTemp(m.id))
-      if (!firstLoad.current) {
-        if (signature(settled) === signature(data)) return
-        const known = new Set(settled.map((m) => m.id))
-        const added = data.filter((m) => !known.has(m.id))
-        added.forEach((m) => fresh.current.add(m.id))
-        if (added.length && !stick.current) setUnseen((u) => u + added.length)
-      }
-      setMessages((prev) => [...data, ...prev.filter((m) => isTemp(m.id))])
-    }
-
-    void pull().finally(() => {
-      if (!alive) return
-      firstLoad.current = false
-      setLoading(false)
-      timers.current.push(window.setTimeout(() => toBottom(), 40))
-    })
-
-    const iv = window.setInterval(() => {
-      if (!document.hidden && !firstLoad.current) void pull()
-    }, POLL_MS)
-    return () => {
-      alive = false
-      window.clearInterval(iv)
-    }
+    timers.current.push(window.setTimeout(() => toBottom(), 40))
   }, [channelId, toBottom])
 
   useEffect(() => {
+    const added = messages.length - prevLenRef.current
+    if (prevLenRef.current > 0 && added > 0) {
+      messages.slice(-added).forEach((m) => fresh.current.add(m.id))
+      if (!stick.current) setUnseen((u) => u + added)
+    }
+    prevLenRef.current = messages.length
     if (stick.current) toBottom()
-  }, [messages.length, toBottom])
+  }, [messages, toBottom])
 
   /* debounced AniList search for tagging */
   useEffect(() => {
@@ -709,73 +647,27 @@ export default function CommunityPage() {
     if (!content || sending) return
     if (!user) return void signInWithGoogle()
     setSending(true)
-    const author = authorName
-    const displayAuthor = authorHandle ? `${author} (@${authorHandle})` : author
-    const tempId = `temp-${Date.now()}`
-    const optimistic: CommunityPost = {
-      id: tempId,
-      created_at: new Date().toISOString(),
-      user_id: user?.id || null,
-      username: displayAuthor,
-      avatar_url: myAvatar && !myAvatar.startsWith('data:') ? myAvatar : null,
-      frame: myFrame,
-      title: content.slice(0, 60),
-      content,
-      category: channelId,
+    const replying = replyTo
+    const ok = sendMessage({
+      text: content,
+      reply_to: replying?.id ?? null,
+      reply_user: replying ? nameOf(replying) : null,
+      reply_text: replying ? previewOf(replying.content) : null,
       anime_title: tagged?.title ?? null,
       anime_id: tagged ? String(tagged.id) : null,
       anime_image: tagged?.image ?? null,
-      likes: 0,
-      pinned: false,
-      edited: false,
-      reply_to: replyTo?.id ?? null,
-      reply_snap: replyTo ? { name: nameOf(replyTo), text: previewOf(replyTo.content) } : null,
+    })
+    if (!ok) {
+      toast('Reconnecting to chat… try again in a second', 'error')
+      setSending(false)
+      return
     }
-    const replying = replyTo
-    fresh.current.add(tempId)
     stick.current = true
-    setMessages((prev) => [...prev, optimistic])
     setText('')
     setTagged(null)
     setReplyTo(null)
-    try {
-      const real = await createCommunityPost({
-        user_id: user?.id || null,
-        title: optimistic.title,
-        content,
-        username: displayAuthor,
-        avatar_url: myAvatar && !myAvatar.startsWith('data:') ? myAvatar : null,
-        frame: myFrame,
-        category: channelId,
-        anime_title: optimistic.anime_title || undefined,
-        anime_id: optimistic.anime_id || undefined,
-        anime_image: optimistic.anime_image || undefined,
-        reply_to: optimistic.reply_to,
-        reply_snap: optimistic.reply_snap,
-      })
-      if (real) {
-        fresh.current.add(real.id)
-        try {
-          const sent = JSON.parse(localStorage.getItem('zk_my_sent_msgs') || '[]');
-          if (!sent.includes(real.id)) {
-            sent.push(real.id);
-            if (sent.length > 200) sent.shift();
-            localStorage.setItem('zk_my_sent_msgs', JSON.stringify(sent));
-            setSentCounter((c) => c + 1);
-          }
-        } catch {}
-        if (user) void awardMessageXp(real.id, content)
-        // the poll may already have delivered the real row: never show it twice
-        setMessages((prev) => (prev.some((m) => m.id === real.id) ? prev.filter((m) => m.id !== tempId) : prev.map((m) => (m.id === tempId ? real : m))))
-      }
-    } catch (err) {
-      toast(err instanceof Error && err.message ? err.message : 'Could not send that message', 'error')
-      setMessages((prev) => prev.filter((m) => m.id !== tempId))
-      setText(content)
-      setReplyTo(replying)
-    } finally {
-      setSending(false)
-    }
+    setSending(false)
+    if (user) void awardMessageXp(`ws-${Date.now()}`, content)
   }
 
   /** Wraps the selection (or the whole message) as a ||spoiler||. */
@@ -796,7 +688,8 @@ export default function CommunityPage() {
   /* message actions */
   const like = useCallback(
     async (m: CommunityPost) => {
-      if (liked[m.id] || isTemp(m.id)) return
+      if (!user) return void signInWithGoogle()
+      if (isTemp(m.id)) return
       setLiked((prev) => {
         const next = { ...prev, [m.id]: true as const }
         writeJson('zk_liked_msgs', next)
@@ -804,54 +697,31 @@ export default function CommunityPage() {
       })
       setBurst(m.id)
       timers.current.push(window.setTimeout(() => setBurst((b) => (b === m.id ? null : b)), 750))
-      setMessages((prev) => prev.map((x) => (x.id === m.id ? { ...x, likes: x.likes + 1 } : x)))
-      await likeCommunityPost(m.id, m.likes)
+      toggleReaction(m.id, '❤️')
     },
-    [liked],
+    [user, signInWithGoogle, toggleReaction],
   )
 
   async function saveEdit(id: string) {
     const v = editText.trim()
     if (!v || savingEdit) return
     setSavingEdit(true)
-    const ok = await updateCommunityPost(id, v)
+    const ok = editMessage(id, v)
     setSavingEdit(false)
-    if (!ok) {
-      if (!user) return toast('Sign in to permanently manage or edit your posts', 'info')
-      return toast('Could not save your edit', 'error')
-    }
-    setMessages((prev) => prev.map((m) => (m.id === id ? { ...m, content: v, edited: true } : m)))
+    if (!ok) return toast('Could not save your edit', 'error')
     setEditId(null)
   }
 
   async function remove(id: string) {
-    const ok = await deleteCommunityPost(id)
-    if (!ok) {
-      if (!user) return toast('Sign in to permanently manage or delete your posts', 'info')
-      return toast('Could not delete that message', 'error')
-    }
-    setMessages((prev) => prev.filter((m) => m.id !== id))
-  }
-
-  const bump = (list: ReactionMap[string] = [], emoji: string, on: boolean) => {
-    const r = list.find((x) => x.emoji === emoji)
-    if (!r) return on ? [...list, { emoji, n: 1, mine: true }] : list
-    const n = r.n + (on ? 1 : -1)
-    return n <= 0 ? list.filter((x) => x !== r) : list.map((x) => (x === r ? { ...r, n, mine: on } : x))
+    const ok = deleteMessage(id)
+    if (!ok) return toast('Could not delete that message', 'error')
   }
 
   async function react(m: CommunityPost, emoji: string) {
     if (!user) return void signInWithGoogle()
     if (isTemp(m.id)) return
-    const had = !!reacts[m.id]?.find((r) => r.emoji === emoji)?.mine
-    setReacts((p) => ({ ...p, [m.id]: bump(p[m.id], emoji, !had) }))
-    reactBusy.current++
-    const ok = await toggleCommunityReaction(m.id, emoji, !had)
-    reactBusy.current--
-    if (!ok) {
-      setReacts((p) => ({ ...p, [m.id]: bump(p[m.id], emoji, had) }))
-      toast('Could not react', 'error')
-    }
+    const ok = toggleReaction(m.id, emoji)
+    if (!ok) toast('Could not react', 'error')
   }
 
   function jump(id: string) {
@@ -966,10 +836,28 @@ export default function CommunityPage() {
                   </span>
                   <div className="min-w-0 flex-1">
                     <h2 className="truncate font-display text-base font-bold leading-tight">Zenkai lounge <span className="font-semibold text-muted">· #{channel.label}</span></h2>
-                    <p className="truncate text-xs text-muted">
-                      <span className="mr-1.5 inline-block size-1.5 rounded-full bg-emerald-400 align-middle" />
-                      {activeVoices} {activeVoices === 1 ? 'member' : 'members'} chatting today · {channel.desc}
-                    </p>
+                    <div className="mt-0.5 flex items-center gap-2 truncate text-xs text-muted">
+                      <span className={cn('inline-block size-1.5 shrink-0 rounded-full', connected ? 'bg-emerald-400' : 'bg-amber-400 animate-pulse')} />
+                      {online.length > 0 ? (
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <div className="flex -space-x-1.5 shrink-0">
+                            {online.slice(0, 4).map((u: RoomUser) => (
+                              <span key={u.id} className="inline-block rounded-full ring-2 ring-background">
+                                <Avatar name={u.display_name || u.username || 'User'} src={u.avatar_url ?? null} size={18} />
+                              </span>
+                            ))}
+                          </div>
+                          <span className="truncate font-medium text-foreground/80">
+                            {online.length} online
+                          </span>
+                        </div>
+                      ) : (
+                        <span className="truncate">
+                          {activeVoices} {activeVoices === 1 ? 'member' : 'members'} chatting today
+                        </span>
+                      )}
+                      <span className="hidden sm:inline truncate">· {channel.desc}</span>
+                    </div>
                   </div>
                   {user && <button type="button" onClick={openName} className="flex items-center gap-2 rounded-full border border-border  py-1 pl-1 pr-3 text-xs font-semibold transition hover:border-accent/50 active:scale-95 lg:hidden" aria-label="Change your name">
                     <Avatar name={name} src={myAvatar} size={26} />
@@ -1192,6 +1080,33 @@ export default function CommunityPage() {
               {/* composer */}
               <div className="border-t border-border bg-background/80 px-2.5 pt-2 backdrop-blur-xl sm:px-4" style={{ paddingBottom: 'max(0.625rem, env(safe-area-inset-bottom))' }}>
                 <AnimatePresence initial={false}>
+                  {typers.length > 0 && (
+                    <motion.div
+                      key="typing"
+                      initial={{ opacity: 0, y: 4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: 4 }}
+                      className="mb-2 flex items-center gap-2 px-1"
+                    >
+                      <div className="flex -space-x-2 shrink-0">
+                        {typers.slice(0, 3).map((u: RoomUser) => (
+                          <span key={u.id} className="inline-block rounded-full ring-2 ring-background">
+                            <Avatar name={u.display_name || u.username || 'User'} src={u.avatar_url ?? null} size={22} />
+                          </span>
+                        ))}
+                      </div>
+                      <span className="inline-flex items-center gap-1 rounded-full bg-card-2 px-2.5 py-1 border border-border/60">
+                        <span className="size-1.5 rounded-full bg-muted animate-bounce [animation-delay:-0.3s]" />
+                        <span className="size-1.5 rounded-full bg-muted animate-bounce [animation-delay:-0.15s]" />
+                        <span className="size-1.5 rounded-full bg-muted animate-bounce" />
+                      </span>
+                      <span className="truncate text-xs text-muted">
+                        {typers.length <= 3
+                          ? `${typers.map((u) => u.display_name || u.username || 'Someone').join(', ')} ${typers.length === 1 ? 'is' : 'are'} typing…`
+                          : 'Several people are typing…'}
+                      </span>
+                    </motion.div>
+                  )}
                   {replyTo && (
                     <motion.div key="reply" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden">
                       <div className="mb-2 flex items-center gap-2 rounded-2xl border border-border bg-card-2/70 py-1.5 pl-3 pr-1.5">
@@ -1251,7 +1166,7 @@ export default function CommunityPage() {
                   <button type="button" onClick={() => setPickerOpen((o) => !o)} aria-label="Emojis" aria-expanded={pickerOpen} className={cn('grid size-9 shrink-0 place-items-center rounded-full transition active:scale-90', pickerOpen ? 'text-accent' : 'text-muted hover:text-foreground')}>
                     <Smile className="size-5" />
                   </button>
-                  <ChatInput ref={inputRef} value={text} onChange={setText} onEnter={() => void send()} max={MAX_LEN} placeholder={`Message #${channel.label}`} label={`Message #${channel.label}`} />
+                  <ChatInput ref={inputRef} value={text} onChange={(v) => { setText(v); if (v.trim()) onType(); else stopTyping() }} onEnter={() => void send()} max={MAX_LEN} placeholder={`Message #${channel.label}`} label={`Message #${channel.label}`} />
                   {text.length > MAX_LEN - 120 && <span className={cn('self-center pr-1 text-xs tabular-nums', text.length >= MAX_LEN ? 'text-red-400' : 'text-muted')}>{MAX_LEN - text.length}</span>}
                   <button type="button" onClick={() => void send()} disabled={!text.trim() || sending} aria-label="Send message" className="grid size-10 shrink-0 place-items-center rounded-full bg-accent text-accent-fg transition enabled:hover:brightness-110 enabled:active:scale-90 disabled:opacity-35">
                     {sending ? <Loader2 className="size-4 animate-spin" /> : <Send className="ml-0.5 size-4" />}
