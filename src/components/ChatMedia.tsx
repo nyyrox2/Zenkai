@@ -9,8 +9,8 @@ export type Seg = { t: 'text'; v: string } | Media | { t: 'link'; url: string }
 const VIDEO = /\.(mp4|webm|mov|m4v)(\?|#|$)/i
 const IMAGE = /\.(gif|jpe?g|png|webp|avif|bmp)(\?|#|$)/i
 const IMG_HOST = /^https?:\/\/(?:[\w-]+\.)?(?:giphy\.com\/media|tenor\.com\/|media\.tenor\.com|i\.giphy\.com)/i
-// "[GIF|url|title]" tokens or any bare http(s) URL
-const TOKEN = /\[GIF\|(https?:\/\/[^|\]\s]+)\|([^\]]*)\]|(https?:\/\/[^\s<>"']+)/gi
+// "[EMOJI|url|name]", "[GIF|url|title]" tokens or any bare http(s) URL
+const TOKEN = /\[(?:GIF|EMOJI)\|(https?:\/\/[^|\]\s]+)\|([^\]]*)\]|(https?:\/\/[^\s<>"']+)/gi
 
 function classify(url: string, alt = ''): Seg {
   if (VIDEO.test(url)) return { t: 'media', kind: 'video', url, alt }
